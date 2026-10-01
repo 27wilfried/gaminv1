@@ -1,0 +1,24 @@
+/* Formulaire produit de l'admin : champs de largeur régulière, unités à
+   droite des nombres, dimensions sur une ligne, état de la fiche Google. */
+.model-product .card-body input[type="text"],
+.model-product .card-body input[type="number"],
+.model-product .card-body input[type="url"],
+.model-product .card-body select,
+.model-product .card-body textarea,
+.model-product .card-body .select2-container {
+  width: 100% !important;
+  max-width: 520px;
+}
+.model-product .card-body textarea { min-height: 110px; }
+.model-product .card-body input[name="price"],
+.model-product .card-body input[name="compare_at_price"] { max-width: 200px; }
+
+.np-unit-input, .np-dimensions { display: flex; align-items: center; gap: 8px; max-width: 520px; }
+.model-product .card-body .np-unit-input input { max-width: 160px; }
+.model-product .card-body .np-dimensions input { max-width: 120px; }
+.np-unit, .np-x { color: #6c757d; font-weight: 600; }
+
+.np-merchant-status { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.np-merchant-status li { border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+.np-merchant-status .ok { background: #e7f6ec; color: #1e7b3c; }
+.np-merchant-status .missing { background: #fdecea; color: #b3261e; }

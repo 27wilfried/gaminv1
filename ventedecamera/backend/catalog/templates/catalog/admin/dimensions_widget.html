@@ -1,0 +1,1 @@
+<div class="np-dimensions">{% for widget in widget.subwidgets %}{% include widget.template_name %}{% if not forloop.last %}<span class="np-x" aria-hidden="true">×</span>{% endif %}{% endfor %}<span class="np-unit">cm</span></div>

@@ -1,0 +1,382 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Numérique Photo — design system
+   Palette : noir / crème / blanc, vert lime réservé aux accents
+   (CTA principaux, éléments actifs, labels, badges).
+   ========================================================================== */
+
+@theme {
+  --color-ink: #111111;
+  --color-ink-deep: #080808;
+  --color-cream: #f4f0e8;
+  --color-accent: #d7ff3f;
+  --color-accent-hover: #c8f21f;
+  --color-muted: #6b6b6b;
+  --color-line: #e8e5de;
+  --color-danger: #b42318;
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.9s var(--ease-premium) both;
+  --animate-ken-burns: ken-burns 7s ease-out both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-progress {
+    from {
+      width: 0;
+    }
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  /* Couleur de l'anneau de focus clavier — surchargée dans les sections sombres. */
+  --focus: var(--color-ink);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Sections sombres (hero, éditorial, footer…) */
+.on-dark {
+  --focus: var(--color-accent);
+  color: #ffffff;
+}
+
+@layer components {
+  /* Conteneur de page : 16 px de gouttière sur mobile, grille large sur desktop. */
+  .shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1440px;
+    padding-inline: 16px;
+  }
+  @media (min-width: 640px) {
+    .shell {
+      padding-inline: 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .shell {
+      padding-inline: 40px;
+    }
+  }
+
+  /* --- Typographie ------------------------------------------------------- */
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .display-xl {
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+    font-weight: 650;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  /* Long French words (« remboursements ») must not push the page sideways on phones. */
+  .display-xl,
+  .display-lg,
+  .display-md {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  @media (max-width: 359px) {
+    .display-xl {
+      font-size: 2.125rem;
+    }
+  }
+
+  .display-lg {
+    font-size: clamp(2.125rem, 1.45rem + 2.4vw, 3.25rem);
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .display-md {
+    font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  .lead {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  @media (min-width: 1024px) {
+    .lead {
+      font-size: 18px;
+    }
+  }
+
+  .nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* --- Boutons ------------------------------------------------------------ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 48px;
+    padding: 14px 26px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease-premium),
+      color 0.25s var(--ease-premium),
+      border-color 0.25s var(--ease-premium),
+      transform 0.15s var(--ease-premium);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+  .btn .btn-arrow {
+    transition: transform 0.3s var(--ease-premium);
+  }
+  .btn:hover:not(:disabled) .btn-arrow {
+    transform: translateX(4px);
+  }
+
+  /* CTA principal : fond lime, texte noir. */
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+  }
+
+  /* Secondaire sur fond clair. */
+  .btn-outline {
+    background: transparent;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: #ffffff;
+  }
+
+  /* Secondaire sur fond sombre. */
+  .btn-outline-light {
+    background: transparent;
+    border-color: rgb(255 255 255 / 0.55);
+    color: #ffffff;
+  }
+  .btn-outline-light:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--color-ink);
+  }
+
+  /* Plein noir (sur fond lime ou crème). */
+  .btn-dark {
+    background: var(--color-ink);
+    color: #ffffff;
+  }
+  .btn-dark:hover:not(:disabled) {
+    background: #2a2a2a;
+  }
+
+  /* Lien texte souligné. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    padding-bottom: 2px;
+    transition: background-size 0.35s var(--ease-premium);
+  }
+  .link-underline:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+
+  /* --- Formulaires -------------------------------------------------------- */
+  .field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .field {
+    width: 100%;
+    min-height: 50px;
+    padding: 13px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 0;
+    background: #ffffff;
+    color: var(--color-ink);
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field::placeholder {
+    color: #9a9a9a;
+  }
+  .field:hover {
+    border-color: #cfcbc2;
+  }
+  .field:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
+  .field:focus-visible {
+    /* The border + inner shadow already mark the focus. */
+    outline: none;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  /* Native number spinners and search « × » clash with the minimal fields. */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  /* --- Badges ------------------------------------------------------------- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .badge-accent {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .badge-dark {
+    background: var(--color-ink);
+    color: #ffffff;
+  }
+
+  /* --- Apparition au scroll (voir components/Reveal.tsx) ------------------ */
+  .reveal-pending {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .reveal-in {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.9s var(--ease-premium),
+      transform 0.9s var(--ease-premium);
+  }
+
+  /* Défilement horizontal sans barre visible (chips, vignettes). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+}

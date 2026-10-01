@@ -1,0 +1,44 @@
+# --- Secrets: never commit -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.bak
+ventedecamera/backend/eeeeee
+
+# --- Databases and backups (customer orders, admin accounts) --------------
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3*
+
+# --- Archives and deployment packages (they embed .env and the database) --
+*.zip
+ventedecamera/_archive_site_bois/
+ventedecamera/backend/deploy/
+ventedecamera/frontend/deploy/
+
+# --- Uploaded and generated files ------------------------------------------
+ventedecamera/backend/media/
+ventedecamera/backend/staticfiles/
+
+# --- Python -----------------------------------------------------------------
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# --- Node / Next.js ---------------------------------------------------------
+node_modules/
+.next/
+.next-lws/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+
+# --- Local tools ------------------------------------------------------------
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
