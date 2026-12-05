@@ -192,7 +192,7 @@ ADMIN_NOTIFICATION_EMAIL = config('ADMIN_NOTIFICATION_EMAIL', default='contact@n
 # Shop name printed in customer e-mails and PDF order confirmations. The
 # address, phone, contact e-mail, company IDs and currency are edited in the
 # admin (« Réglages du site » → siteconfig.SiteSettings).
-SHOP_NAME = config('SHOP_NAME', default='Numérique Photo')
+SHOP_NAME = config('SHOP_NAME', default='PLAYER ONE')
 
 # Public URL of the Next.js storefront — used to build absolute product links
 # (e.g. for the Google Merchant Center CSV export).
@@ -213,16 +213,16 @@ REVALIDATE_SECRET = config('REVALIDATE_SECRET', default='')
 MERCHANT_FEED_SECRET = config('MERCHANT_FEED_SECRET', default='')
 
 # Dashboard admin (django-jazzmin) — tout en français pour le gérant du site,
-# couleurs alignées sur la charte Numérique Photo (noir / vert lime).
+# couleurs alignées sur la charte PLAYER ONE (noir / vert lime).
 JAZZMIN_SETTINGS = {
-    "site_title": "Numérique Photo — Admin",
-    "site_header": "Numérique Photo",
-    "site_brand": "Numérique Photo",
+    "site_title": "PLAYER ONE — Admin",
+    "site_header": "PLAYER ONE",
+    "site_brand": "PLAYER ONE",
     "site_logo": "images/logo.png",
     "login_logo": "images/logo.png",
     "site_icon": "images/logo.png",
-    "welcome_sign": "Bienvenue dans l'espace de gestion Numérique Photo",
-    "copyright": "Numérique Photo",
+    "welcome_sign": "Bienvenue dans l'espace de gestion PLAYER ONE",
+    "copyright": "PLAYER ONE",
     "search_model": ["catalog.Product", "orders.Order"],
 
     "topmenu_links": [
@@ -301,3 +301,6 @@ JAZZMIN_UI_TWEAKS = {
         "success": "btn-success",
     },
 }
+
+# Local preview marker written by seed_container_demo; never permits a real order.
+CONTAINER_DEMO = config("CONTAINER_DEMO", default=False, cast=bool) or (BASE_DIR / ".container-demo").exists()

@@ -2,11 +2,11 @@
  * URL) and the client Catalog component. */
 
 export const sortOptions = [
-  { value: "pertinence", label: "Pertinence" },
-  { value: "nouveautes", label: "Nouveautés" },
-  { value: "prix-croissant", label: "Prix croissant" },
-  { value: "prix-decroissant", label: "Prix décroissant" },
-  { value: "nom", label: "Nom (A–Z)" },
+  { value: "pertinence", label: "Relevanz" },
+  { value: "nouveautes", label: "Neuheiten" },
+  { value: "prix-croissant", label: "Preis aufsteigend" },
+  { value: "prix-decroissant", label: "Preis absteigend" },
+  { value: "nom", label: "Name (A–Z)" },
 ] as const;
 
 export type SortValue = (typeof sortOptions)[number]["value"];

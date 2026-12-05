@@ -5,14 +5,14 @@ import ContactForm from "@/components/ContactForm";
 import { ArrowRightIcon, ClockIcon, MailIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import PageHeader from "@/components/PageHeader";
 import { getSiteSettings } from "@/lib/api";
-import { contactImage } from "@/lib/content";
+import { gamingImage as contactImage } from "@/lib/gaming";
 import { pageMetadata } from "@/lib/seo";
 import { addressLines, telHref } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact",
+  title: "Kontakt",
   description:
-    "Une question sur un appareil photo, un objectif ou votre commande ? Écrivez à l'équipe Numérique Photo.",
+    "Beratung bei der Konsolenwahl oder eine Frage zu deiner Bestellung? Kontaktiere PLAYER ONE.",
   path: "/contact",
 });
 
@@ -23,13 +23,13 @@ export default async function ContactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Contact"
-        title="Parlons de votre équipement."
-        lead="Une question sur un appareil, un objectif ou votre commande ? Écrivez-nous : nous vous répondons par e-mail dans les meilleurs délais."
+        eyebrow="Kontakt"
+        title="Brauchst du Unterstützung?"
+        lead="Eine Frage zu einer Konsole, ihrem Zustand oder deiner Bestellung? Unser Formular hilft dir weiter."
       />
 
       <div className="shell grid gap-16 border-t border-line pb-24 pt-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-24 lg:pb-32 lg:pt-16">
-        <section aria-label="Formulaire de contact">
+        <section aria-label="Kontaktformular">
           <ContactForm />
         </section>
 
@@ -39,9 +39,10 @@ export default async function ContactPage() {
           </div>
 
           <dl className="space-y-6 border-t border-line pt-8">
+            {settings.legalName && <div><dt className="field-label">Unternehmen</dt><dd>{settings.legalName}</dd></div>}
             {settings.email && (
               <div>
-                <dt className="field-label">Par e-mail</dt>
+                <dt className="field-label">Per E-Mail</dt>
                 <dd>
                   <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2 text-lg font-medium">
                     <MailIcon className="h-5 w-5" />
@@ -52,7 +53,7 @@ export default async function ContactPage() {
             )}
             {settings.phone && (
               <div>
-                <dt className="field-label">Par téléphone</dt>
+                <dt className="field-label">Telefonisch</dt>
                 <dd>
                   <a href={telHref(settings.phone)} className="inline-flex items-center gap-2 text-lg font-medium">
                     <PhoneIcon className="h-5 w-5" />
@@ -78,7 +79,7 @@ export default async function ContactPage() {
             )}
             {settings.openingHours && (
               <div>
-                <dt className="field-label">Horaires</dt>
+                <dt className="field-label">Öffnungszeiten</dt>
                 <dd className="flex gap-2 leading-relaxed">
                   <ClockIcon className="mt-0.5 h-5 w-5" />
                   {settings.openingHours}
@@ -86,18 +87,19 @@ export default async function ContactPage() {
               </div>
             )}
             <div>
-              <dt className="field-label">Une question sur une commande ?</dt>
+              <dt className="field-label">Eine Frage zu deiner Bestellung?</dt>
               <dd className="leading-relaxed text-muted">
-                Indiquez votre référence de commande (8 caractères, reçue par e-mail) dans votre message : nous
-                la retrouverons immédiatement.
+                Gib deine Bestellreferenz (8 Zeichen, per E-Mail erhalten) in deiner Nachricht an: Wir
+                finden sie sofort.
               </dd>
             </div>
           </dl>
 
           <ul className="border-t border-line">
             {[
-              { href: "/livraison", label: "Livraison et paiement" },
-              { href: "/retours", label: "Retours et remboursements" },
+              { href: "/livraison", label: "Versand & Zahlung" },
+              { href: "/lieferablauf", label: "Lieferablauf" },
+              { href: "/retours", label: "Rückgaben & Erstattungen" },
             ].map((link) => (
               <li key={link.href} className="border-b border-line">
                 <Link href={link.href} className="group flex items-center justify-between py-4 font-medium">

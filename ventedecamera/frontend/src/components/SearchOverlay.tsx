@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { searchProducts } from "@/lib/api";
 import { useFormatPrice } from "@/lib/currency";
 import type { Product } from "@/lib/types";
-import { ArrowRightIcon, CameraIcon, CloseIcon, SearchIcon } from "./Icons";
+import { ArrowRightIcon, GamepadIcon, CloseIcon, SearchIcon } from "./Icons";
 
 const MIN_QUERY = 2;
 const MAX_RESULTS = 6;
@@ -86,8 +86,8 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Recherche"
-        className={`absolute inset-x-0 top-0 max-h-[100svh] overflow-y-auto bg-white transition-all duration-[400ms] ease-premium ${
+        aria-label="Suche"
+        className={`absolute inset-x-0 top-0 max-h-[100svh] overflow-y-auto bg-[#15161a] transition-all duration-[400ms] ease-premium ${
           open ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0"
         }`}
       >
@@ -95,7 +95,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
           <form onSubmit={submit} role="search" className="flex items-center gap-3 border-b-2 border-ink pb-3">
             <SearchIcon className="h-6 w-6 lg:h-7 lg:w-7" />
             <label htmlFor="recherche-globale" className="sr-only">
-              Rechercher un produit
+              Produkt suchen
             </label>
             <input
               ref={inputRef}
@@ -106,7 +106,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
                 setQuery(e.target.value);
                 runSearch(e.target.value);
               }}
-              placeholder="Appareil, objectif, marque…"
+              placeholder="Konsole, Plattform, Marke…"
               autoComplete="off"
               className="min-w-0 flex-1 bg-transparent py-2 text-xl font-medium tracking-tight outline-none placeholder:text-[#a5a5a5] focus-visible:outline-none lg:text-3xl"
             />
@@ -114,7 +114,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
               type="button"
               onClick={onClose}
               className="inline-flex h-11 w-11 items-center justify-center"
-              aria-label="Fermer la recherche"
+              aria-label="Suche schliessen"
             >
               <CloseIcon className="h-6 w-6" />
             </button>
@@ -123,17 +123,17 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
           <div className="min-h-24 pt-6" aria-live="polite">
             {status === "idle" && (
               <p className="text-sm text-muted">
-                Saisissez au moins {MIN_QUERY} caractères, puis appuyez sur Entrée pour voir tous les résultats.
+                Gib mindestens {MIN_QUERY} Zeichen ein und drücke Enter, um alle Ergebnisse zu sehen.
               </p>
             )}
-            {status === "loading" && <p className="text-sm text-muted">Recherche en cours…</p>}
+            {status === "loading" && <p className="text-sm text-muted">Suche läuft…</p>}
             {status === "error" && (
               <p className="text-sm text-muted">
-                La recherche rapide est indisponible. Appuyez sur Entrée pour chercher dans la boutique.
+                Die Schnellsuche ist nicht verfügbar. Drücke Enter, um im Shop zu suchen.
               </p>
             )}
             {status === "done" && results.length === 0 && (
-              <p className="text-sm text-muted">Aucun produit ne correspond à « {query.trim()} ».</p>
+              <p className="text-sm text-muted">Kein Produkt entspricht « {query.trim()} ».</p>
             )}
             {status === "done" && results.length > 0 && (
               <>
@@ -150,7 +150,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
                             <Image src={product.image} alt="" fill sizes="64px" className="object-cover" />
                           ) : (
                             <span className="flex h-full items-center justify-center text-[#c9c3b7]">
-                              <CameraIcon className="h-6 w-6" strokeWidth={1} />
+                              <GamepadIcon className="h-6 w-6" strokeWidth={1} />
                             </span>
                           )}
                         </span>
@@ -168,7 +168,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
                   ))}
                 </ul>
                 <button type="button" onClick={submit} className="btn btn-outline mt-8">
-                  Voir {total > MAX_RESULTS ? `les ${total} résultats` : "dans la boutique"}
+                  {total > MAX_RESULTS ? `Alle ${total} Ergebnisse ansehen` : "Im Shop ansehen"}
                   <ArrowRightIcon className="btn-arrow h-4 w-4" />
                 </button>
               </>

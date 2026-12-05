@@ -2,7 +2,7 @@ import { fetchShopReviews } from "@/lib/api";
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <div className="flex gap-0.5" role="img" aria-label={`${rating} sur 5`}>
+    <div className="flex gap-0.5" role="img" aria-label={`${rating} von 5`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <svg key={i} viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden="true">
           <path
@@ -26,14 +26,14 @@ export default async function ProductReviews() {
     <section aria-labelledby="titre-avis" className="shell py-20 lg:py-28">
       <p className="eyebrow flex items-center gap-3 text-muted">
         <span className="inline-block h-2 w-2 bg-accent" aria-hidden="true" />
-        Avis clients
+        Kundenbewertungen
       </p>
       <h2 id="titre-avis" className="display-md mt-4">
-        Ils nous ont fait confiance.
+        Diese Gamer vertrauen uns.
       </h2>
       <div className="mt-10 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
         {reviews.map((r) => (
-          <figure key={r.id} className="flex flex-col bg-white p-6">
+          <figure key={r.id} className="flex flex-col bg-[#191a1e] p-6">
             <Stars rating={r.rating} />
             <blockquote className="mt-4 flex-1 leading-relaxed">&ldquo;{r.text}&rdquo;</blockquote>
             <figcaption className="mt-5 text-sm font-semibold">

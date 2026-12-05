@@ -1,56 +1,30 @@
+import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "@/lib/types";
-import { ArrowRightIcon } from "./Icons";
-import { ProductGrid } from "./ProductCard";
+import type { Category, Product } from "@/lib/types";
+import { isGamingProduct } from "@/lib/gaming";
+import GamingProductCard from "./GamingProductCard";
 import Reveal from "./Reveal";
-import SectionHeading from "./SectionHeading";
-
-const FEATURED_COUNT = 8;
-
-/** Badged products first (best sellers, new…), then promotions, then the newest. */
-function pickFeatured(products: Product[]): Product[] {
-  const score = (p: Product) => (p.badge ? 2 : 0) + (p.compareAtPrice ? 1 : 0);
-  return [...products]
-    .filter((p) => p.stock !== "out_of_stock")
-    .sort((a, b) => score(b) - score(a) || b.createdAt.localeCompare(a.createdAt))
-    .slice(0, FEATURED_COUNT);
-}
-
-export default function FeaturedProducts({ products }: { products: Product[] }) {
-  const featured = pickFeatured(products);
-
-  return (
-    <section aria-labelledby="titre-selection" className="bg-cream py-20 lg:py-32">
-      <div className="shell">
-        <Reveal>
-          <SectionHeading
-            id="titre-selection"
-            eyebrow="Notre sélection"
-            title="L'équipement qui fait la différence."
-            link={featured.length > 0 ? { href: "/boutique", label: "Voir tous les produits" } : undefined}
-          />
-        </Reveal>
-
-        <div className="mt-12 lg:mt-16">
-          {featured.length > 0 ? (
-            <ProductGrid products={featured} />
-          ) : (
-            <div className="flex flex-col items-start gap-6 border border-line bg-white p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-xl">
-                <p className="text-xl font-semibold tracking-tight">Notre sélection arrive très bientôt.</p>
-                <p className="mt-2 text-muted">
-                  Les premiers produits sont en cours de mise en ligne. Une question sur un équipement en
-                  particulier ? Écrivez-nous.
-                </p>
-              </div>
-              <Link href="/contact" className="btn btn-outline">
-                Nous contacter
-                <ArrowRightIcon className="btn-arrow h-4 w-4" />
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
+const tiles=[
+ {name:"PlayStation",tag:"SONY · NEXT-GEN",image:"/images/reference/playstation.png",href:"/categorie/playstation",description:"Dein nächstes Abenteuer"},
+ {name:"Xbox",tag:"MICROSOFT · POWER",image:"/images/gaming/xbox-cut.png",href:"/categorie/xbox",description:"Spiele ohne Grenzen"},
+ {name:"Nintendo",tag:"NINTENDO · TOGETHER",image:"/images/gaming/nintendo-cut.png",href:"/categorie/nintendo",description:"Spielspaß für alle"},
+ {name:"Controller",tag:"PRÄZISION IN DEINER HAND",image:"/images/reference/controller.png",href:"/boutique",description:"Alles unter Kontrolle"},
+ {name:"Gaming-Headsets",tag:"SOUND · FOKUS · FLOW",image:"/images/reference/headset.png",href:"/boutique",description:"Hör jedes Detail"},
+ {name:"VR & Gaming",tag:"TAUCHE INS SPIEL EIN",image:"/images/reference/vr.png",href:"/boutique?q=reconditionnee",description:"Eine neue Spielwelt"}
+];
+function Heading({first,rest}:{first:string;rest:string}){return <h2 className="reference-section-title"><span>{first}</span> {rest}</h2>}
+function Promo({image,kicker,title,href}:{image:string;kicker:string;title:string;href:string}){return <Link href={href} className="reference-promo"><Image src={image} alt="" fill sizes="(min-width:768px) 45vw, 100vw" className="object-cover"/><div><p>{kicker}</p><h3>{title}</h3><span className="reference-white-button">Entdecken ›</span></div></Link>}
+export default function FeaturedProducts({products}:{products:Product[];categories?:Category[]}){const items=products.filter(isGamingProduct).slice(0,12);return <div className="reference-home"><div className="shell">
+<section className="universe-section universe-v2" aria-labelledby="universe-title"><h2 id="universe-title" className="universe-v2-title">Product Categories</h2><div className="universe-v2-grid">{tiles.map((t)=><Link href={t.href} className="cat-card" key={t.name}><Image src={t.image} alt={t.name} fill sizes="(min-width:1000px) 24vw, (min-width:640px) 33vw, 50vw" className="cat-card-image"/><span className="cat-card-label">{t.name}</span></Link>)}<Link href="/boutique?q=reconditionnee" className="cat-promo"><Image src="/images/gaming/pro-player.jpg" alt="" fill sizes="(min-width:1000px) 24vw, 100vw" className="object-cover"/><span className="cat-promo-shade" aria-hidden="true"/><span className="cat-promo-title">Designed for<br/>Pro Players</span></Link></div>
+<Link href="/boutique?q=reconditionnee" className="sale-banner"><span className="sale-blob" aria-hidden="true"/><span className="sale-dots" aria-hidden="true"/><strong className="sale-word">50% SALE</strong><span className="sale-text">Holiday-Angebot: jetzt auf unserer Website sichern<strong>www.playerone.ch</strong></span><Image src="/images/gaming/sale-player.jpg" alt="" width={220} height={150} className="sale-photo"/></Link></section>
+<section id="consoles" className="reference-section"><div className="reference-section-bar"><Heading first="UNSERE" rest="AUSWAHL"/><nav aria-label="Plattform wählen"><Link href="/boutique" className="selected">Alle</Link><Link href="/categorie/playstation">PlayStation</Link><Link href="/categorie/xbox">Xbox</Link><Link href="/categorie/nintendo">Nintendo</Link></nav><Link href="/boutique" className="reference-more">Alle ansehen ›</Link></div><div className="reference-products">{items.map((p,i)=><Reveal key={p.slug} delay={(i%6)*70} className="h-full"><GamingProductCard product={p}/></Reveal>)}</div></section>
+<div className="reference-duo"><Promo image="/images/reference/hardware.jpg" kicker="DIE POWER IST DA" title="DEIN NÄCHSTES LEVEL" href="/categorie/xbox"/><Promo image="/images/reference/setup.jpg" kicker="ALLES BEGINNT MIT EINER KONSOLE" title="BAUE DEIN UNIVERSUM" href="/boutique"/></div>
+<div className="reference-brands" aria-label="Plattformen des Katalogs"><span>PLAYSTATION</span><span className="brand-xbox">XBOX</span><span className="brand-nintendo">Nintendo</span><span>SONY</span><span>Microsoft</span></div>
+<div className="reference-trio"><Promo image="/images/gaming/playstation.jpg" kicker="PLAYSTATION" title="DAS ABENTEUER WARTET" href="/categorie/playstation"/><Promo image="/images/gaming/xbox.jpg" kicker="XBOX" title="SPIELE OHNE ZU WARTEN" href="/categorie/xbox"/><Promo image="/images/gaming/nintendo.jpg" kicker="NINTENDO" title="SPIELSPASS ZUM TEILEN" href="/categorie/nintendo"/></div>
+</div><section className="reference-special"><div className="shell"><div className="reference-special-head"><div><p>WÄHLE DEINE ART ZU SPIELEN</p><h2>EINE NEUE RUNDE.<br/><span>NEUE MÖGLICHKEITEN.</span></h2><Link href="/boutique?q=reconditionnee" className="reference-white-button">Refurbished entdecken ›</Link></div><Image src="/images/reference/controller.png" alt="Gaming-Controller" width={500} height={400}/></div><div className="reference-products">{items.slice(2,8).map((p,i)=><Reveal key={p.slug} delay={(i%6)*70} className="h-full"><GamingProductCard product={p}/></Reveal>)}</div></div></section>
+<div className="shell"><div className="reference-wide"><Promo image="/images/reference/desk.jpg" kicker="BEREIT FÜR DEINE NÄCHSTE SESSION?" title="DAS SPIEL BEGINNT HIER" href="/boutique"/></div>
+<section className="reference-section"><div className="reference-section-bar"><Heading first="ZU" rest="ENTDECKEN"/><Link className="reference-more" href="/boutique">Der Katalog ›</Link></div><div className="reference-discover"><div className="reference-products">{items.slice(0,3).map((p,i)=><Reveal key={p.slug} delay={i*70} className="h-full"><GamingProductCard product={p}/></Reveal>)}</div><Promo image="/images/reference/setup.jpg" kicker="DU BRAUCHST BERATUNG?" title="FINDE DEINE KONSOLE" href="/contact"/></div></section>
+<div className="reference-services">{[["◇","Dein Tempo, deine Wahl","Vergleiche die Konsolen"],["↗","Detaillierte Infos","Eigenschaften und Zustand"],["□","Ein praktischer Warenkorb","Deine Auswahl bleibt gespeichert"],["♧","Eine Frage?","Schreib unserem Team"]].map(([icon,title,text])=><div key={title}><span>{icon}</span><div><strong>{title}</strong><p>{text}</p></div></div>)}</div>
+<section className="reference-section reference-advice"><Heading first="BEVOR" rest="DU WÄHLST"/><div className="reference-advice-grid">{[["Welche Plattform?","PlayStation, Xbox oder Nintendo: Starte bei den Spielen, die du liebst, und bei der Art, wie du spielen willst.","/boutique"],["Neu oder refurbished?","Der Zustand steht auf jeder Produktseite. Vergleiche Modelle und Preise, bevor du deine Auswahl zusammenstellst.","/boutique?q=reconditionnee"],["Du brauchst Unterstützung?","Eine Frage zu einem Modell oder zum Shop? Unsere Kontaktdaten findest du auf der Kontaktseite.","/contact"]].map(([title,text,href])=><Link href={href} key={title}><h3>{title}</h3><p>{text}</p><span>Mehr erfahren ›</span></Link>)}</div></section>
+<section className="reference-section"><Heading first="DER" rest="SPIELER-GUIDE"/><div className="reference-guides">{[["/images/reference/desk.jpg","Dein Universum beginnt hier","Entdecke unseren Ansatz und wähle deine nächste Konsole.","/a-propos"],["/images/reference/controller.png","Gut vorbereitet kaufen","Alle Infos zur Lieferung findest du hier.","/livraison"],["/images/reference/headset.png","Fragen nach dem Kauf?","Alle Infos zur Rückgabe findest du hier.","/retours"]].map(([image,title,text,href])=><Link href={href} key={title}><div className="reference-guide-image"><Image src={image} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-contain"/></div><small>PLAYER ONE / PRAKTISCHE INFOS</small><h3>{title}</h3><p>{text}</p><span>Weiterlesen ›</span></Link>)}</div></section>
+<section className="reference-community"><Heading first="DEINE" rest="NÄCHSTE RUNDE STARTET HIER"/><div>{["/images/reference/setup.jpg","/images/gaming/playstation.jpg","/images/reference/desk.jpg","/images/gaming/nintendo.jpg","/images/gaming/xbox.jpg"].map((src,i)=><Link href="/boutique" key={src} aria-label={`Konsolen entdecken, Bild ${i+1}`}><Image src={src} alt="" fill sizes="20vw" className="object-cover"/></Link>)}</div></section></div></div>}

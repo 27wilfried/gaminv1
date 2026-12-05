@@ -7,20 +7,21 @@ import { categoryPicture } from "@/components/CategoryShowcase";
 import JsonLd from "@/components/JsonLd";
 import { fetchCategories, fetchCategory, fetchProducts, getSiteSettings } from "@/lib/api";
 import { filtersFromSearchParams, hasActiveFilters } from "@/lib/catalog";
+import { isGamingCategory } from "@/lib/gaming";
 import { pluralize } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
-import { SITE_URL, brandHref, cameraBrands, cameraCategorySlug } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
 function describe(name: string, description: string, currency: string) {
-  return description || `${name} : découvrez notre sélection de matériel photo chez Numérique Photo. Prix en ${currency}.`;
+  return description || `${name}: Entdecke unsere Auswahl an Spielkonsolen bei PLAYER ONE. Preise in ${currency}.`;
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/categorie/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const [category, settings] = await Promise.all([fetchCategory(slug).catch(() => null), getSiteSettings()]);
-  if (!category) return { title: "Catégorie introuvable" };
+  if (!category) return { title: "Kategorie nicht gefunden" };
   const meta = pageMetadata({
     title: category.name,
     description: describe(category.name, category.description, settings.currency),
@@ -45,21 +46,18 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   const inCategory = products.filter((p) => p.categorySlug === category.slug);
   const filters = filtersFromSearchParams(query);
   const picture = categoryPicture(category);
-  const isCameras = category.slug === cameraCategorySlug;
-  const brand = isCameras && filters.brands.length === 1 ? filters.brands[0] : null;
+  const gaming = isGamingCategory(category);
 
   return (
     <>
-      <section className="on-dark relative isolate overflow-hidden bg-ink">
-        <Image src={picture.src} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-55" />
-        <div
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,8,8,0.85)_0%,rgba(8,8,8,0.35)_70%)]"
-          aria-hidden="true"
-        />
-        <div className="shell flex min-h-[340px] flex-col justify-end pb-12 pt-20 lg:min-h-[420px] lg:pb-16">
-          <nav aria-label="Fil d'Ariane" className="text-xs font-medium uppercase tracking-[0.12em] text-white/60">
+      <section className={`on-dark relative isolate overflow-hidden bg-ink ${gaming ? "category-product-hero" : ""}`}>
+        {gaming && <Image src={picture.src} alt="" fill priority sizes="100vw" className="category-hero-backdrop" />}
+        <Image src={picture.src} alt="" fill priority sizes="100vw" className={gaming ? "category-hero-image" : "-z-10 object-cover opacity-55"} />
+        <div className={gaming ? "category-hero-shade" : "absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,8,8,0.85)_0%,rgba(8,8,8,0.35)_70%)]"} aria-hidden="true" />
+        <div className="shell flex min-h-[340px] flex-col justify-end pb-12 pt-20 lg:min-h-[420px] lg:pb-16"><div className="category-product-hero-copy">
+          <nav aria-label="Breadcrumb" className="text-xs font-medium uppercase tracking-[0.12em] text-white/60">
             <Link href="/boutique" className="-my-2 inline-block py-2 hover:text-white">
-              Boutique
+              Shop
             </Link>
             <span className="mx-2" aria-hidden="true">
               /
@@ -70,28 +68,12 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
           </nav>
           <h1 className="display-xl mt-5">
             {category.name}
-            {brand && <span className="text-accent"> {brand}</span>}
           </h1>
           <p className="lead mt-4 max-w-xl text-white/80">{describe(category.name, category.description, settings.currency)}</p>
           <p className="eyebrow mt-6 text-accent">
-            {inCategory.length > 0 ? pluralize(inCategory.length, "produit") : "Sélection en préparation"}
+            {inCategory.length > 0 ? pluralize(inCategory.length, "Produkt", "Produkte") : "Auswahl in Vorbereitung"}
           </p>
-          {isCameras && (
-            <nav aria-label="Marques" className="mt-6 flex flex-wrap gap-2">
-              {[null, ...cameraBrands].map((b) => (
-                <Link
-                  key={b ?? "toutes"}
-                  href={b ? brandHref(b) : `/categorie/${category.slug}`}
-                  aria-current={b === brand ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center border px-4 text-sm font-semibold transition-colors ${
-                    b === brand ? "border-accent bg-accent text-ink" : "border-white/30 text-white hover:border-white"
-                  }`}
-                >
-                  {b ?? "Toutes les marques"}
-                </Link>
-              ))}
-            </nav>
-          )}
+        </div>
         </div>
       </section>
 
@@ -110,7 +92,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Boutique", item: `${SITE_URL}/boutique` },
+            { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE_URL}/boutique` },
             { "@type": "ListItem", position: 2, name: category.name, item: `${SITE_URL}/categorie/${category.slug}` },
           ],
         }}

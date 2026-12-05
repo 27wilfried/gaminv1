@@ -1,0 +1,6 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+const slides=[{eyebrow:"LE JEU PREND UNE AUTRE DIMENSION",title:<>FAITES ÉVOLUER<br/>VOTRE EXPÉRIENCE</>,image:"/images/reference/controller.png",alt:"Manette de jeu Xbox",href:"/boutique",cta:"Explorer les consoles"},{eyebrow:"PLAYSTATION · VOTRE PROCHAINE AVENTURE",title:<>ENTREZ DANS<br/>UN AUTRE MONDE</>,image:"/images/reference/playstation.png",alt:"PlayStation 5 et manette DualSense",href:"/categorie/playstation",cta:"Découvrir PlayStation"}];
+export default function GamingHero(){const [active,setActive]=useState(0);const s=slides[active];return <section className="reference-hero" aria-label="À la une"><div className="hero-rays"/><div className="shell reference-hero-inner"><div className="reference-hero-product"><Image src={s.image} alt={s.alt} fill priority sizes="(min-width:768px) 46vw, 85vw" className="object-contain"/></div><div className="reference-hero-copy"><p>{s.eyebrow}</p><h1>{s.title}</h1><Link href={s.href} className="reference-white-button">{s.cta} <span>›</span></Link></div></div><div className="reference-dots">{slides.map((_,i)=><button key={i} aria-label={`Afficher la bannière ${i+1}`} aria-pressed={active===i} onClick={()=>setActive(i)} className={active===i?"active":""}/>)}</div></section>}

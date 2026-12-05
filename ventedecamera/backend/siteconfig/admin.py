@@ -5,6 +5,7 @@ from .models import SiteSettings
 
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(admin.ModelAdmin):
+    readonly_fields = ("updated_at",)
     fieldsets = (
         (
             "Coordonnées",
@@ -16,11 +17,12 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             },
         ),
         ("Devise", {"fields": ("currency",)}),
-        ("Identité", {"fields": ("tagline", "legal_name", "uid")}),
+        ("Identité", {"fields": ("tagline", "legal_name", "uid", "registry_court", "registry_number", "euid")}),
+        ("Suivi", {"fields": ("updated_at",)}),
     )
 
     def has_add_permission(self, request):
-        return not SiteSettings.objects.exists()
+        return super().has_add_permission(request) and not SiteSettings.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
         return False

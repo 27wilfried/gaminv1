@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ApiError, sendContactMessage } from "@/lib/api";
 import { ArrowRightIcon, CheckIcon } from "./Icons";
 
-const subjects = ["Conseil avant achat", "Suivi de commande", "Retour ou produit défectueux", "Autre demande"];
+const subjects = ["Konsolenberatung", "Beratung vor dem Kauf", "Frage zu einer Bestellung", "Rückgabe oder defektes Produkt", "Andere Anfrage"];
 
 type Form = { name: string; email: string; subject: string; message: string; website: string };
 const empty: Form = { name: "", email: "", subject: subjects[0], message: "", website: "" };
@@ -35,10 +35,10 @@ export default function ContactForm() {
     } catch (err) {
       setErrorText(
         err instanceof ApiError && err.status === 429
-          ? "Vous avez envoyé plusieurs messages récemment. Merci de réessayer un peu plus tard."
+          ? "Du hast kürzlich mehrere Nachrichten gesendet. Bitte versuche es etwas später erneut."
           : err instanceof ApiError && err.status === 400
-            ? "Vérifiez votre adresse e-mail et votre message, puis réessayez."
-            : "Le message n'a pas pu être envoyé. Réessayez dans un instant."
+            ? "Prüfe deine E-Mail-Adresse und deine Nachricht und versuche es erneut."
+            : "Die Nachricht konnte nicht gesendet werden. Versuche es gleich noch einmal."
       );
       setStatus("error");
     }
@@ -50,12 +50,12 @@ export default function ContactForm() {
         <span className="flex h-12 w-12 items-center justify-center bg-accent">
           <CheckIcon className="h-6 w-6" strokeWidth={2} />
         </span>
-        <p className="mt-6 text-2xl font-semibold tracking-tight">Message envoyé.</p>
+        <p className="mt-6 text-2xl font-semibold tracking-tight">Nachricht gesendet.</p>
         <p className="mt-3 max-w-md text-muted">
-          Merci, nous avons bien reçu votre message et vous répondrons par e-mail dans les meilleurs délais.
+          Danke, wir haben deine Nachricht erhalten und antworten dir so schnell wie möglich per E-Mail.
         </p>
         <button type="button" onClick={() => setStatus("idle")} className="btn btn-outline mt-8">
-          Envoyer un autre message
+          Weitere Nachricht senden
         </button>
       </div>
     );
@@ -65,19 +65,19 @@ export default function ContactForm() {
     <form onSubmit={handleSubmit} className="grid gap-6 sm:grid-cols-2">
       <div>
         <label htmlFor="contact-name" className="field-label">
-          Nom <span aria-hidden="true">*</span>
+          Name <span aria-hidden="true">*</span>
         </label>
         <input id="contact-name" required autoComplete="name" maxLength={150} value={form.name} onChange={update("name")} className="field" />
       </div>
       <div>
         <label htmlFor="contact-email" className="field-label">
-          E-mail <span aria-hidden="true">*</span>
+          E-Mail <span aria-hidden="true">*</span>
         </label>
         <input id="contact-email" type="email" required autoComplete="email" value={form.email} onChange={update("email")} className="field" />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="contact-subject" className="field-label">
-          Sujet
+          Betreff
         </label>
         <div className="relative">
           <select id="contact-subject" value={form.subject} onChange={update("subject")} className="field appearance-none pr-10">
@@ -92,7 +92,7 @@ export default function ContactForm() {
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="contact-message" className="field-label">
-          Message <span aria-hidden="true">*</span>
+          Nachricht <span aria-hidden="true">*</span>
         </label>
         <textarea
           id="contact-message"
@@ -101,7 +101,7 @@ export default function ContactForm() {
           maxLength={5000}
           value={form.message}
           onChange={update("message")}
-          placeholder="Votre question, le modèle qui vous intéresse, votre référence de commande…"
+          placeholder="Deine Frage, das Modell, das dich interessiert, deine Bestellreferenz …"
           className="field resize-y"
         />
       </div>
@@ -110,10 +110,10 @@ export default function ContactForm() {
 
       <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-muted">
-          Vos données servent uniquement à répondre à votre demande.
+          Deine Daten werden ausschliesslich verwendet, um deine Anfrage zu beantworten.
         </p>
         <button type="submit" disabled={status === "sending"} className="btn btn-primary">
-          {status === "sending" ? "Envoi…" : "Envoyer le message"}
+          {status === "sending" ? "Senden …" : "Nachricht senden"}
           {status !== "sending" && <ArrowRightIcon className="btn-arrow h-4 w-4" />}
         </button>
       </div>

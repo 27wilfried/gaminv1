@@ -1,9 +1,11 @@
 "use client";
 
+import { containerDemo } from "@/lib/demo";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  API_URL,
   ApiError,
   createOrder,
   fetchBankTransferSettings,
@@ -14,7 +16,7 @@ import {
 import { useCart } from "@/lib/cart";
 import { useCurrency, useFormatPrice } from "@/lib/currency";
 import { formatPrice as formatAmount, pluralize } from "@/lib/format";
-import { ArrowRightIcon, BagIcon, CameraIcon, CheckIcon, MinusIcon, PlusIcon } from "./Icons";
+import { ArrowRightIcon, BagIcon, GamepadIcon, CheckIcon, MinusIcon, PlusIcon } from "./Icons";
 
 type FormState = {
   customer_name: string;
@@ -64,6 +66,7 @@ export default function CartPageClient() {
   const [payment, setPayment] = useState<BankTransferSettings | null>(null);
 
   useEffect(() => {
+    if (containerDemo) return;
     fetchShippingSettings()
       .then((s) => setShipping({ threshold: Number(s.free_shipping_threshold), fee: Number(s.shipping_fee) }))
       .catch(() => setShippingFailed(true));
@@ -85,7 +88,7 @@ export default function CartPageClient() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (paymentDisabled || lines.length === 0) return;
+    if (containerDemo || paymentDisabled || lines.length === 0) return;
     setSubmitting(true);
     setError(null);
     setFieldErrors({});
@@ -113,8 +116,8 @@ export default function CartPageClient() {
       setFieldErrors(errors);
       setError(
         Object.keys(errors).length > 0
-          ? "Merci de vérifier les champs signalés."
-          : "La commande n'a pas pu être enregistrée. Réessayez dans un instant ou contactez-nous."
+          ? "Bitte prüfe die markierten Felder."
+          : "Die Bestellung konnte nicht gespeichert werden. Versuch es gleich nochmal oder kontaktiere uns."
       );
     } finally {
       setSubmitting(false);
@@ -132,14 +135,14 @@ export default function CartPageClient() {
       <div className="shell flex min-h-[60vh] flex-col items-start justify-center py-20">
         <p className="eyebrow flex items-center gap-3 text-muted">
           <span className="inline-block h-2 w-2 bg-accent" aria-hidden="true" />
-          Panier
+          Warenkorb
         </p>
-        <h1 className="display-xl mt-5">Votre panier est vide.</h1>
+        <h1 className="display-xl mt-5">Dein Warenkorb ist leer.</h1>
         <p className="lead mt-5 max-w-lg text-muted">
-          Parcourez la boutique pour trouver l&apos;équipement qui correspond à votre vision.
+          Stöber im Shop und find das Equipment, das zu deinem Setup passt.
         </p>
         <Link href="/boutique" className="btn btn-primary mt-10">
-          Explorer la boutique
+          Shop entdecken
           <ArrowRightIcon className="btn-arrow h-4 w-4" />
         </Link>
       </div>
@@ -151,10 +154,10 @@ export default function CartPageClient() {
       <header className="border-b border-line pb-8">
         <p className="eyebrow flex items-center gap-3 text-muted">
           <span className="inline-block h-2 w-2 bg-accent" aria-hidden="true" />
-          Panier · Commande
+          Warenkorb · Bestellung
         </p>
         <h1 className="display-lg mt-5">
-          Votre panier <span className="text-muted">({itemCount})</span>
+          Dein Warenkorb <span className="text-muted">({itemCount})</span>
         </h1>
       </header>
 
@@ -163,7 +166,7 @@ export default function CartPageClient() {
           {/* 1. Articles */}
           <section aria-labelledby="etape-articles">
             <StepTitle id="etape-articles" step={1}>
-              Articles
+              Artikel
             </StepTitle>
             <ul className="mt-6 border-t border-line">
               {lines.map((line) => (
@@ -176,7 +179,7 @@ export default function CartPageClient() {
                       <Image src={line.image} alt={line.name} fill sizes="112px" className="object-cover" />
                     ) : (
                       <span className="flex h-full items-center justify-center text-[#c9c3b7]">
-                        <CameraIcon className="h-8 w-8" strokeWidth={1} />
+                        <GamepadIcon className="h-8 w-8" strokeWidth={1} />
                       </span>
                     )}
                   </Link>
@@ -192,18 +195,18 @@ export default function CartPageClient() {
                           {line.name}
                         </Link>
                         {line.variantLabel && <p className="mt-0.5 text-sm text-muted">{line.variantLabel}</p>}
-                        <p className="mt-1 text-sm text-muted">{formatPrice(line.unitPrice)} / pièce</p>
+                        <p className="mt-1 text-sm text-muted">{formatPrice(line.unitPrice)} / Stück</p>
                       </div>
                       <p className="shrink-0 font-semibold tabular-nums">{formatPrice(line.unitPrice * line.quantity)}</p>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <div className="flex h-10 items-center border border-line" role="group" aria-label={`Quantité — ${line.name}`}>
+                      <div className="flex h-10 items-center border border-line" role="group" aria-label={`Menge — ${line.name}`}>
                         <button
                           type="button"
                           onClick={() => setQuantity(line.slug, line.variantLabel, line.quantity - 1)}
                           disabled={line.quantity <= 1}
                           className="inline-flex h-full w-10 items-center justify-center disabled:opacity-30"
-                          aria-label="Diminuer la quantité"
+                          aria-label="Menge verringern"
                         >
                           <MinusIcon className="h-4 w-4" />
                         </button>
@@ -212,7 +215,7 @@ export default function CartPageClient() {
                           type="button"
                           onClick={() => setQuantity(line.slug, line.variantLabel, line.quantity + 1)}
                           className="inline-flex h-full w-10 items-center justify-center"
-                          aria-label="Augmenter la quantité"
+                          aria-label="Menge erhöhen"
                         >
                           <PlusIcon className="h-4 w-4" />
                         </button>
@@ -222,7 +225,7 @@ export default function CartPageClient() {
                         onClick={() => removeItem(line.slug, line.variantLabel)}
                         className="text-sm text-muted underline underline-offset-4 transition-colors hover:text-danger"
                       >
-                        Retirer<span className="sr-only"> {line.name}</span>
+                        Entfernen<span className="sr-only"> {line.name}</span>
                       </button>
                     </div>
                   </div>
@@ -230,7 +233,7 @@ export default function CartPageClient() {
               ))}
             </ul>
             <Link href="/boutique" className="nav-link mt-6 inline-flex items-center gap-2 text-[13px]">
-              <span className="link-underline">Continuer mes achats</span>
+              <span className="link-underline">Weiter einkaufen</span>
             </Link>
           </section>
 
@@ -238,16 +241,16 @@ export default function CartPageClient() {
             {/* 2. Coordonnées */}
             <section aria-labelledby="etape-coordonnees">
               <StepTitle id="etape-coordonnees" step={2}>
-                Coordonnées
+                Kontaktdaten
               </StepTitle>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                <Field id="customer_name" label="Nom complet" error={fieldErrors.customer_name} className="sm:col-span-2">
+                <Field id="customer_name" label="Vollständiger Name" error={fieldErrors.customer_name} className="sm:col-span-2">
                   <input id="customer_name" required autoComplete="name" value={form.customer_name} onChange={updateField("customer_name")} className="field" aria-invalid={!!fieldErrors.customer_name} />
                 </Field>
-                <Field id="customer_email" label="E-mail" error={fieldErrors.customer_email}>
+                <Field id="customer_email" label="E-Mail" error={fieldErrors.customer_email}>
                   <input id="customer_email" type="email" required autoComplete="email" value={form.customer_email} onChange={updateField("customer_email")} className="field" aria-invalid={!!fieldErrors.customer_email} />
                 </Field>
-                <Field id="customer_phone" label="Téléphone" optional error={fieldErrors.customer_phone}>
+                <Field id="customer_phone" label="Telefon" optional error={fieldErrors.customer_phone}>
                   <input id="customer_phone" type="tel" autoComplete="tel" value={form.customer_phone} onChange={updateField("customer_phone")} className="field" aria-invalid={!!fieldErrors.customer_phone} />
                 </Field>
               </div>
@@ -256,19 +259,19 @@ export default function CartPageClient() {
             {/* 3. Livraison */}
             <section aria-labelledby="etape-livraison">
               <StepTitle id="etape-livraison" step={3}>
-                Adresse de livraison
+                Lieferadresse
               </StepTitle>
               <div className="mt-6 grid gap-5 sm:grid-cols-[160px_1fr]">
-                <Field id="shipping_address" label="Rue et numéro" error={fieldErrors.shipping_address} className="sm:col-span-2">
+                <Field id="shipping_address" label="Strasse und Nummer" error={fieldErrors.shipping_address} className="sm:col-span-2">
                   <input id="shipping_address" required autoComplete="street-address" value={form.shipping_address} onChange={updateField("shipping_address")} className="field" aria-invalid={!!fieldErrors.shipping_address} />
                 </Field>
-                <Field id="shipping_postal_code" label="NPA" error={fieldErrors.shipping_postal_code}>
+                <Field id="shipping_postal_code" label="PLZ" error={fieldErrors.shipping_postal_code}>
                   <input id="shipping_postal_code" required inputMode="numeric" autoComplete="postal-code" value={form.shipping_postal_code} onChange={updateField("shipping_postal_code")} className="field" aria-invalid={!!fieldErrors.shipping_postal_code} />
                 </Field>
-                <Field id="shipping_city" label="Localité" error={fieldErrors.shipping_city}>
+                <Field id="shipping_city" label="Ort" error={fieldErrors.shipping_city}>
                   <input id="shipping_city" required autoComplete="address-level2" value={form.shipping_city} onChange={updateField("shipping_city")} className="field" aria-invalid={!!fieldErrors.shipping_city} />
                 </Field>
-                <Field id="notes" label="Remarque pour la commande" optional error={fieldErrors.notes} className="sm:col-span-2">
+                <Field id="notes" label="Bemerkung zur Bestellung" optional error={fieldErrors.notes} className="sm:col-span-2">
                   <textarea id="notes" rows={3} value={form.notes} onChange={updateField("notes")} className="field resize-y" />
                 </Field>
               </div>
@@ -277,27 +280,28 @@ export default function CartPageClient() {
             {/* 4. Paiement */}
             <section aria-labelledby="etape-paiement">
               <StepTitle id="etape-paiement" step={4}>
-                Paiement
+                Zahlung
               </StepTitle>
               <div className="mt-6 flex gap-4 border border-ink p-5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-ink text-accent">
                   <CheckIcon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-semibold">Paiement après la commande</p>
+                  <p className="font-semibold">Zahlung nach der Bestellung</p>
                   <p className="mt-1 text-sm leading-relaxed text-muted">
-                    Après validation, vous recevez par e-mail le récapitulatif de votre commande avec les informations
-                    de paiement et la référence à indiquer. Votre commande est préparée dès réception du paiement.
+                    Nach dem Abschluss erhältst du per E-Mail die Übersicht deiner Bestellung mit den Zahlungsinformationen
+                    und der Referenz, die du angeben musst. Deine Bestellung wird vorbereitet, sobald deine Zahlung
+                    eingegangen ist.
                   </p>
                 </div>
               </div>
               {paymentDisabled && (
                 <p className="mt-4 border-l-2 border-danger pl-4 text-sm" role="alert">
-                  Les commandes en ligne sont momentanément suspendues.{" "}
+                  Online-Bestellungen sind momentan ausgesetzt.{" "}
                   <Link href="/contact" className="underline underline-offset-4">
-                    Contactez-nous
+                    Kontaktiere uns
                   </Link>{" "}
-                  pour commander.
+                  für deine Bestellung.
                 </p>
               )}
               <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
@@ -309,15 +313,15 @@ export default function CartPageClient() {
                   className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-ink"
                 />
                 <span>
-                  J&apos;ai lu et j&apos;accepte les{" "}
+                  Ich habe die{" "}
                   <Link href="/cgv" target="_blank" className="underline underline-offset-4">
-                    conditions générales de vente
+                    AGB
                   </Link>{" "}
-                  et la{" "}
+                  und die{" "}
                   <Link href="/confidentialite" target="_blank" className="underline underline-offset-4">
-                    politique de confidentialité
-                  </Link>
-                  .
+                    Datenschutzerklärung
+                  </Link>{" "}
+                  gelesen und akzeptiere sie.
                 </span>
               </label>
             </section>
@@ -325,34 +329,34 @@ export default function CartPageClient() {
         </div>
 
         {/* Summary */}
-        <aside aria-label="Récapitulatif" className="lg:sticky lg:top-28 lg:self-start">
+        <aside aria-label="Zusammenfassung" className="lg:sticky lg:top-28 lg:self-start">
           <div className="bg-cream p-6 sm:p-8">
-            <h2 className="eyebrow">Récapitulatif</h2>
+            <h2 className="eyebrow">Zusammenfassung</h2>
             <dl className="mt-6 space-y-3 text-[15px]">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Sous-total ({pluralize(itemCount, "article")})</dt>
+                <dt className="text-muted">Zwischensumme ({pluralize(itemCount, "Artikel", "Artikel")})</dt>
                 <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Livraison</dt>
+                <dt className="text-muted">Versandkosten</dt>
                 <dd className="tabular-nums">
-                  {shippingFee === null ? (shippingFailed ? "Calculée à la commande" : "…") : shippingFee === 0 ? "Offerte" : formatPrice(shippingFee)}
+                  {containerDemo ? "Auf Anfrage (Vorschau)" : shippingFee === null ? (shippingFailed ? "Wird bei der Bestellung berechnet" : "…") : shippingFee === 0 ? "Kostenlos" : formatPrice(shippingFee)}
                 </dd>
               </div>
               {shipping && shippingFee !== null && shippingFee > 0 && (
                 <p className="text-xs leading-relaxed text-muted">
-                  Plus que {formatPrice(shipping.threshold - subtotal)} pour profiter de la livraison offerte.
+                  Nur noch {formatPrice(shipping.threshold - subtotal)} bis zur kostenlosen Lieferung.
                 </p>
               )}
               <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-4">
-                <dt className="font-semibold">Total</dt>
+                <dt className="font-semibold">Gesamt</dt>
                 <dd className="text-2xl font-semibold tabular-nums tracking-tight">{formatPrice(total)}</dd>
               </div>
-              <p className="text-xs text-muted">Prix en {currency}.</p>
+              <p className="text-xs text-muted">Preise in {currency}.</p>
             </dl>
 
             {error && (
-              <p className="mt-6 border-l-2 border-danger bg-white px-4 py-3 text-sm" role="alert">
+              <p className="mt-6 border-l-2 border-danger bg-[#2a1a1c] px-4 py-3 text-sm" role="alert">
                 {error}
               </p>
             )}
@@ -360,18 +364,18 @@ export default function CartPageClient() {
             <button
               type="submit"
               form="checkout"
-              disabled={submitting || paymentDisabled}
+              disabled={containerDemo || submitting || paymentDisabled}
               className="btn btn-primary mt-8 w-full min-h-[54px]"
             >
-              {submitting ? "Validation en cours…" : "Valider la commande"}
+              {containerDemo ? "Vorschau · Bestellung deaktiviert" : submitting ? "Wird abgeschickt…" : "Bestellung abschliessen"}
               {!submitting && <ArrowRightIcon className="btn-arrow h-4 w-4" />}
             </button>
             <ul className="mt-6 space-y-2 text-sm text-muted">
               <li className="flex items-center gap-2">
-                <CheckIcon className="h-4 w-4 text-ink" /> Confirmation immédiate par e-mail
+                <CheckIcon className="h-4 w-4 text-ink" /> {containerDemo ? "Demo ohne echte Bestellung" : "Sofortige Bestätigung per E-Mail"}
               </li>
               <li className="flex items-center gap-2">
-                <CheckIcon className="h-4 w-4 text-ink" /> Récapitulatif PDF joint
+                <CheckIcon className="h-4 w-4 text-ink" /> {containerDemo ? "Fiktive Preise und Verfügbarkeiten" : "PDF-Bestellübersicht dabei"}
               </li>
             </ul>
           </div>
@@ -412,7 +416,7 @@ function Field({
       <label htmlFor={id} className="field-label">
         {label}
         {optional ? (
-          <span className="ml-1 font-normal normal-case tracking-normal text-muted">(facultatif)</span>
+          <span className="ml-1 font-normal normal-case tracking-normal text-muted">(optional)</span>
         ) : (
           <span aria-hidden="true"> *</span>
         )}
@@ -430,6 +434,7 @@ function Field({
 function OrderConfirmation({ order, email }: { order: OrderResponse; email: string }) {
   const payment = order.payment_instructions;
   const [copied, setCopied] = useState<string | null>(null);
+  const [qrFailed, setQrFailed] = useState(false);
 
   function copy(value: string, key: string) {
     navigator.clipboard?.writeText(key === "iban" ? value.replace(/\s/g, "") : value).then(
@@ -442,10 +447,10 @@ function OrderConfirmation({ order, email }: { order: OrderResponse; email: stri
   }
 
   const rows = [
-    { key: "holder", label: "Titulaire du compte", value: payment?.account_holder },
+    { key: "holder", label: "Kontoinhaber", value: payment?.account_holder },
     { key: "iban", label: "IBAN", value: payment?.iban, mono: true, copy: true },
     { key: "bic", label: "BIC", value: payment?.bic, mono: true },
-    { key: "bank", label: "Banque", value: payment?.bank_name },
+    { key: "bank", label: "Bank", value: payment?.bank_name },
   ].filter((r) => r.value);
 
   return (
@@ -454,28 +459,29 @@ function OrderConfirmation({ order, email }: { order: OrderResponse; email: stri
         <span className="flex h-12 w-12 items-center justify-center bg-accent">
           <CheckIcon className="h-6 w-6" strokeWidth={2} />
         </span>
-        <p className="eyebrow mt-8 text-muted">Commande enregistrée</p>
-        <h1 className="display-xl mt-4">Merci pour votre commande.</h1>
+        <p className="eyebrow mt-8 text-muted">Bestellung eingegangen</p>
+        <h1 className="display-xl mt-4">Danke für deine Bestellung.</h1>
         <p className="lead mt-6 max-w-xl text-muted">
-          Votre commande <strong className="text-ink">{order.reference}</strong> est enregistrée. Un e-mail de
-          confirmation avec le récapitulatif PDF vient d&apos;être envoyé à{" "}
-          <strong className="text-ink">{email}</strong>. Elle sera préparée dès réception de votre paiement de{" "}
-          <strong className="text-ink">{formatAmount(Number(order.total), order.currency)}</strong>.
+          Deine Bestellung <strong className="text-ink">{order.reference}</strong> ist eingegangen. Eine
+          Bestätigungs-E-Mail mit der PDF-Übersicht ist gerade an{" "}
+          <strong className="text-ink">{email}</strong> unterwegs. Deine Bestellung wird vorbereitet, sobald deine
+          Zahlung von{" "}
+          <strong className="text-ink">{formatAmount(Number(order.total), order.currency)}</strong> eingegangen ist.
         </p>
         <p className="mt-3 text-sm text-muted">
-          Sous-total {formatAmount(Number(order.subtotal), order.currency)} ·{" "}
-          {Number(order.shipping_fee) > 0 ? `livraison ${formatAmount(Number(order.shipping_fee), order.currency)}` : "livraison offerte"}
+          Zwischensumme {formatAmount(Number(order.subtotal), order.currency)} ·{" "}
+          {Number(order.shipping_fee) > 0 ? `Lieferung ${formatAmount(Number(order.shipping_fee), order.currency)}` : "Lieferung kostenlos"}
         </p>
         <Link href="/boutique" className="btn btn-outline mt-10">
           <BagIcon className="h-4 w-4" />
-          Continuer mes achats
+          Weiter einkaufen
         </Link>
       </div>
 
       <section aria-labelledby="titre-paiement" className="on-dark self-start bg-ink p-6 sm:p-8">
-        <p className="eyebrow text-accent">Paiement</p>
+        <p className="eyebrow text-accent">Zahlung</p>
         <h2 id="titre-paiement" className="mt-3 text-2xl font-semibold tracking-tight">
-          Informations de paiement
+          Zahlungsinformationen
         </h2>
         {payment?.instructions && <p className="mt-4 text-sm leading-relaxed text-white/70">{payment.instructions}</p>}
 
@@ -492,14 +498,14 @@ function OrderConfirmation({ order, email }: { order: OrderResponse; email: stri
                       onClick={() => copy(row.value!, row.key)}
                       className="font-sans text-xs font-semibold uppercase tracking-wider text-accent underline underline-offset-4"
                     >
-                      {copied === row.key ? "Copié" : "Copier"}
+                      {copied === row.key ? "Kopiert" : "Kopieren"}
                     </button>
                   )}
                 </dd>
               </div>
             ))}
             <div className="flex items-center justify-between gap-4 py-3.5">
-              <dt className="text-white/60">Motif / référence</dt>
+              <dt className="text-white/60">Zweck / Referenz</dt>
               <dd className="flex items-center gap-3 font-semibold text-accent">
                 {order.reference}
                 <button
@@ -507,15 +513,39 @@ function OrderConfirmation({ order, email }: { order: OrderResponse; email: stri
                   onClick={() => copy(order.reference, "ref")}
                   className="text-xs font-semibold uppercase tracking-wider underline underline-offset-4"
                 >
-                  {copied === "ref" ? "Copié" : "Copier"}
+                  {copied === "ref" ? "Kopiert" : "Kopieren"}
                 </button>
               </dd>
             </div>
           </dl>
         ) : (
           <p className="mt-6 text-sm text-white/70">
-            Les informations de paiement figurent dans l&apos;e-mail de confirmation.
+            Die Zahlungsinformationen findest du in der Bestätigungs-E-Mail.
           </p>
+        )}
+
+        {!qrFailed && (
+          <div className="mt-6 border-t border-white/10 pt-6">
+            <p className="eyebrow text-accent">QR-Rechnung</p>
+            <div className="mt-4 flex items-center gap-5">
+              {/* QR served by the API with the right bytes; next/image would add
+                  nothing here (images.unoptimized) and needs remotePatterns. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${API_URL}/orders/${order.reference}/qrbill.png`}
+                alt={`QR-Rechnung für Bestellung ${order.reference}`}
+                width={140}
+                height={140}
+                loading="eager"
+                className="h-[140px] w-[140px] shrink-0 bg-white p-2"
+                onError={() => setQrFailed(true)}
+              />
+              <p className="text-sm leading-relaxed text-white/70">
+                Scanne den QR-Code mit deiner Banking-App, um Zahlungsempfänger, Betrag und Referenz automatisch
+                vorzufüllen. Er steht auch in der Bestätigungs-E-Mail und im PDF.
+              </p>
+            </div>
+          </div>
         )}
       </section>
     </div>

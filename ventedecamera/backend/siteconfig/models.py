@@ -18,16 +18,34 @@ class SiteSettings(models.Model):
         "Slogan",
         max_length=120,
         blank=True,
-        default="Votre équipement. Votre vision.",
+        default="Deine Konsole. Dein Universum.",
         help_text="Phrase affichée dans le pied de page du site.",
     )
     legal_name = models.CharField(
         "Raison sociale",
         max_length=150,
         blank=True,
-        help_text="Ex. « Numérique Photo Sàrl ». Utilisée dans les mentions légales, les CGV et la politique de confidentialité.",
+        help_text="Raison sociale exacte de l’entreprise exploitant PLAYER ONE. Utilisée dans les mentions légales, les CGV et la politique de confidentialité.",
     )
     uid = models.CharField("Numéro IDE", max_length=30, blank=True, help_text="Ex. CHE-123.456.789")
+    registry_court = models.CharField(
+        "Registre du commerce — tribunal",
+        max_length=120,
+        blank=True,
+        help_text="Ex. « Amtsgericht Charlottenburg (Berlin) ». Affiché dans l’Impressum.",
+    )
+    registry_number = models.CharField(
+        "Registre du commerce — numéro",
+        max_length=60,
+        blank=True,
+        help_text="Ex. « HRB 244877 B ». Affiché dans l’Impressum.",
+    )
+    euid = models.CharField(
+        "EUID (identifiant européen du registre)",
+        max_length=40,
+        blank=True,
+        help_text="Ex. « DEF1103R.HRB244877B ». Affiché dans l’Impressum.",
+    )
     street = models.CharField("Rue et numéro", max_length=150, blank=True)
     postal_code = models.CharField("NPA", max_length=10, blank=True)
     city = models.CharField("Localité", max_length=100, blank=True)
@@ -35,7 +53,7 @@ class SiteSettings(models.Model):
     email = models.EmailField(
         "E-mail de contact",
         blank=True,
-        default="contact@numeriquephoto.ch",
+        default="",
         help_text="Affiché sur le site, dans les e-mails et les PDF, et utilisé comme adresse de réponse "
         "des e-mails de commande. Le compte d'envoi (serveur SMTP, mot de passe) reste dans le fichier .env.",
     )
@@ -74,6 +92,10 @@ class SiteSettings(models.Model):
         pass
 
     @property
+    def display_name(self):
+        return self.legal_name.strip() or settings.SHOP_NAME
+
+    @property
     def address_line(self):
         """« Rue 1, 1000 Lausanne, Suisse » — only the parts that are filled in."""
         locality = " ".join(part for part in (self.postal_code, self.city) if part)
@@ -82,9 +104,10 @@ class SiteSettings(models.Model):
     def identity_lines(self):
         """Lines printed at the bottom of every order e-mail and PDF — only the
         values actually filled in are shown."""
-        first = " — ".join(part for part in (settings.SHOP_NAME, self.address_line, self.email, self.phone) if part)
+        first = " — ".join(part for part in (self.display_name, self.address_line, self.email, self.phone) if part)
+        registry = " ".join(part for part in (self.registry_court, self.registry_number) if part)
         legal = " — ".join(
-            part for part in (self.legal_name, f"IDE {self.uid}" if self.uid else "") if part
+            part for part in (f"IDE {self.uid}" if self.uid else "", f"EUID {self.euid}" if self.euid else "", registry) if part
         )
         return [line for line in (first, legal) if line]
 

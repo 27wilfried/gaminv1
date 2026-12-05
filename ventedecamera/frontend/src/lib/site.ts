@@ -1,5 +1,5 @@
 /**
- * Identité de Numérique Photo côté frontend.
+ * Identité de PLAYER ONE côté frontend.
  *
  * Les coordonnées (adresse, téléphone, e-mail, raison sociale, IDE), le slogan
  * et la devise se modifient dans l'admin Django, « Coordonnées et devise », et
@@ -12,29 +12,22 @@ import type { SiteSettings } from "./types";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:4321").replace(/\/$/, "");
 
 export const site = {
-  name: "Numérique Photo",
+  name: "PLAYER ONE",
   description:
-    "Appareils photo Canon, Fujifilm, Sony, Nikon et Panasonic, et leurs accessoires : le matériel des photographes et créateurs de contenu, sélectionné par Numérique Photo.",
-  domain: "numeriquephoto.ch",
-  locale: "fr_CH",
+    "Dein Gaming-Universum: PlayStation-, Xbox- und Nintendo-Konsolen, neu und refurbished. Finde deine nächste Art zu spielen.",
+  domain: new URL(SITE_URL).host,
+  locale: "de_CH",
 };
-
-/** Camera brands shown under « Appareils photo » in the menu, in the client's
- * order. Each links to the category filtered on that brand; the admin's brand
- * list is the same (backend catalog/models.py → CAMERA_BRANDS). */
-export const cameraCategorySlug = "appareils-photo";
-export const cameraBrands = ["Canon", "Fujifilm", "Sony", "Nikon", "Panasonic"];
-
-export function brandHref(brand: string): string {
-  return `/categorie/${cameraCategorySlug}?marques=${encodeURIComponent(brand)}`;
-}
 
 /** Used only when the API is unreachable: coordinates stay hidden rather than
  * showing possibly outdated values. */
 export const defaultSiteSettings: SiteSettings = {
-  tagline: "Votre équipement. Votre vision.",
+  tagline: "Deine Konsole. Dein Universum.",
   legalName: null,
   uid: null,
+  registryCourt: null,
+  registryNumber: null,
+  euid: null,
   street: null,
   postalCode: null,
   city: null,
@@ -56,7 +49,7 @@ export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
-const currencyNames: Record<string, string> = { CHF: "francs suisses", EUR: "euros" };
+const currencyNames: Record<string, string> = { CHF: "Schweizer Franken", EUR: "Euro" };
 
 /** « francs suisses (CHF) » */
 export function currencyName(currency: string): string {
@@ -66,24 +59,34 @@ export function currencyName(currency: string): string {
 
 /** The value, or a clearly identifiable placeholder for legal pages. */
 export function pending(value: string | null, label: string): string {
-  return value ?? `[À compléter : ${label}]`;
+  return value ?? `[Zu ergänzen: ${label}]`;
 }
 
 export const mainNav = [
-  { href: "/boutique", label: "Boutique" },
-  { href: "/a-propos", label: "À propos" },
-  { href: "/contact", label: "Contact" },
+  { href: "/boutique", label: "Katalog" },
+  { href: "/a-propos", label: "Über uns" },
+  { href: "/contact", label: "Kontakt" },
 ];
 
 export const infoLinks = [
-  { href: "/a-propos", label: "À propos" },
-  { href: "/contact", label: "Contact" },
-  { href: "/livraison", label: "Livraison" },
-  { href: "/cgv", label: "Conditions générales" },
+  { href: "/a-propos", label: "Über uns" },
+  { href: "/contact", label: "Kontakt" },
+  { href: "/lieferablauf", label: "Lieferablauf" },
+  { href: "/livraison", label: "Versand & Zahlung" },
+];
+
+/** Footnote column « Rechtliche Informationen » — links to the legal pages. */
+export const legalInfoLinks = [
+  { href: "/lieferablauf", label: "Lieferablauf" },
+  { href: "/mentions-legales", label: "Impressum" },
+  { href: "/confidentialite", label: "Datenschutz" },
+  { href: "/cgv", label: "AGB" },
+  { href: "/retours", label: "Rückgaben & Erstattungen" },
+  { href: "/livraison", label: "Versand & Zahlung" },
 ];
 
 export const legalLinks = [
-  { href: "/mentions-legales", label: "Mentions légales" },
-  { href: "/confidentialite", label: "Confidentialité" },
-  { href: "/retours", label: "Retours & remboursements" },
+  { href: "/mentions-legales", label: "Impressum" },
+  { href: "/confidentialite", label: "Datenschutz" },
+  { href: "/retours", label: "Rückgaben & Erstattungen" },
 ];

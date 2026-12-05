@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/lib/cart";
-import { brandHref, cameraBrands, cameraCategorySlug, infoLinks } from "@/lib/site";
+import { infoLinks } from "@/lib/site";
 import type { Category } from "@/lib/types";
 import { ArrowRightIcon, BagIcon, CloseIcon } from "./Icons";
 import Logo from "./Logo";
@@ -35,10 +35,15 @@ export default function MobileMenu({
     };
   }, [open, onClose]);
 
+  // Liens qui entrent en cascade (décalage croissant) quand le panneau s'ouvre.
+  const itemStyle = (index: number) =>
+    open ? { transitionDelay: `${110 + index * 40}ms` } : { transitionDelay: "0ms" };
+  let itemIndex = 0;
+
   return (
     <div
       id="menu-mobile"
-      className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`}
+      className={`fixed inset-0 z-[60] lg:hidden ${open ? "menu-open" : "pointer-events-none"}`}
       aria-hidden={!open}
       inert={!open}
     >
@@ -49,8 +54,8 @@ export default function MobileMenu({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white transition-transform duration-[400ms] ease-premium ${
+        aria-label="Menü"
+        className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-[#15161a] transition-transform duration-[400ms] ease-premium ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -61,25 +66,26 @@ export default function MobileMenu({
             type="button"
             onClick={onClose}
             className="inline-flex h-11 w-11 items-center justify-center"
-            aria-label="Fermer le menu"
+            aria-label="Menü schliessen"
           >
             <CloseIcon className="h-6 w-6" />
           </button>
         </div>
 
-        <nav aria-label="Navigation mobile" className="flex-1 overflow-y-auto px-4 pb-8 pt-6">
+        <nav aria-label="Mobile Navigation" className="flex-1 overflow-y-auto px-4 pb-8 pt-6">
           <Link
             href="/boutique"
             onClick={onClose}
-            className="flex items-center justify-between border-b border-line py-4 text-2xl font-semibold tracking-tight"
+            style={itemStyle(itemIndex++)}
+            className="menu-item flex items-center justify-between border-b border-line py-4 text-2xl font-semibold tracking-tight"
           >
-            Boutique
+            Katalog
             <ArrowRightIcon className="h-5 w-5" />
           </Link>
 
           {categories.length > 0 && (
-            <div className="border-b border-line py-5">
-              <p className="eyebrow text-muted">Catégories</p>
+            <div className="menu-item border-b border-line py-5" style={itemStyle(itemIndex++)}>
+              <p className="eyebrow text-muted">Kategorien</p>
               <ul className="mt-3 space-y-1">
                 {categories.map((category) => (
                   <li key={category.slug}>
@@ -93,21 +99,6 @@ export default function MobileMenu({
                         <span className="text-sm text-muted">{category.productCount}</span>
                       )}
                     </Link>
-                    {category.slug === cameraCategorySlug && (
-                      <ul aria-label="Marques" className="mb-2 flex flex-wrap gap-2 pl-3">
-                        {cameraBrands.map((brand) => (
-                          <li key={brand}>
-                            <Link
-                              href={brandHref(brand)}
-                              onClick={onClose}
-                              className="inline-flex min-h-11 items-center border border-line px-4 text-sm font-medium"
-                            >
-                              {brand}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
                   </li>
                 ))}
               </ul>
@@ -116,7 +107,7 @@ export default function MobileMenu({
 
           <ul className="py-5">
             {infoLinks.map((link) => (
-              <li key={link.href}>
+              <li key={link.href} className="menu-item" style={itemStyle(itemIndex++)}>
                 <Link href={link.href} onClick={onClose} className="block py-2 text-lg font-medium">
                   {link.label}
                 </Link>
@@ -125,10 +116,10 @@ export default function MobileMenu({
           </ul>
         </nav>
 
-        <div className="border-t border-line p-4">
+        <div className="menu-item border-t border-line p-4" style={itemStyle(itemIndex++)}>
           <Link href="/panier" onClick={onClose} className="btn btn-primary w-full">
             <BagIcon className="h-5 w-5" />
-            Voir le panier{hydrated && itemCount > 0 ? ` (${itemCount})` : ""}
+            Warenkorb ansehen{hydrated && itemCount > 0 ? ` (${itemCount})` : ""}
           </Link>
         </div>
       </div>

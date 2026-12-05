@@ -25,16 +25,16 @@ export default function CategoryShowcase({ categories }: { categories: Category[
       <Reveal>
         <SectionHeading
           id="titre-categories"
-          eyebrow="Choisir son équipement"
+          eyebrow="Wähle deine Ausrüstung"
           title={
             <>
-              Tout commence
+              Alles beginnt
               <br />
-              par le bon outil.
+              mit dem richtigen Equipment.
             </>
           }
-          text="Appareils photo Canon, Fujifilm, Sony, Nikon, Panasonic, et les accessoires qui les accompagnent."
-          link={{ href: "/boutique", label: "Toute la boutique" }}
+          text="PlayStation-, Xbox- und Nintendo-Konsolen: Wähle dein Gaming-Universum."
+          link={{ href: "/boutique", label: "Ganzer Shop" }}
         />
       </Reveal>
 
@@ -92,8 +92,8 @@ export default function CategoryShowcase({ categories }: { categories: Category[
                     </h3>
                     <p className="mt-1 text-xs text-white/70 sm:text-sm">
                       {category.productCount > 0
-                        ? pluralize(category.productCount, "produit")
-                        : "Sélection en préparation"}
+                        ? pluralize(category.productCount, "Produkt", "Produkte")
+                        : "Auswahl in Vorbereitung"}
                     </p>
                   </div>
                   <span className="hidden h-11 w-11 shrink-0 items-center justify-center bg-accent text-ink transition-transform duration-300 ease-premium group-hover:translate-x-1 sm:inline-flex">

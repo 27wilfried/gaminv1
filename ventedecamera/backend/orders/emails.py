@@ -14,7 +14,7 @@ from .receipts import build_order_receipt_pdf
 
 logger = logging.getLogger(__name__)
 
-# Charte Numérique Photo (voir frontend/src/app/globals.css).
+# Charte PLAYER ONE (voir frontend/src/app/globals.css).
 INK = "#111111"
 MUTED = "#6B6B6B"
 LINE = "#E8E5DE"
@@ -134,7 +134,7 @@ def _totals_table_html(order, shipping_label):
 def send_order_confirmation_emails(order):
     """Send the bank-transfer instructions to the customer and a notification to the shop admin."""
     settings_obj = BankTransferSettings.load()
-    shop = settings.SHOP_NAME
+    shop = SiteSettings.load().display_name
 
     shipping_label = "Offerte" if order.shipping_fee == 0 else _money(order, order.shipping_fee)
     shipping_line = (
@@ -344,7 +344,7 @@ def send_payment_confirmed_email(order):
         f"Bonjour {order.customer_name},\n\n"
         f"Nous avons bien reçu votre virement pour la commande {order.reference}. "
         f"Elle est maintenant en préparation et vous sera expédiée prochainement.\n\n"
-        f"Merci de votre confiance,\nL'équipe {settings.SHOP_NAME}"
+        f"Merci de votre confiance,\nL'équipe {SiteSettings.load().display_name}"
     )
     send_mail(
         subject=subject,

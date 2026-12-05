@@ -1,65 +1,117 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
+import { getSiteSettings } from "@/lib/api";
 import { pageMetadata } from "@/lib/seo";
+import { pending } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Retours et remboursements",
-  description: "Conditions de retour, d'annulation et de remboursement des commandes Numérique Photo.",
+  title: "Rückgabe und Erstattung",
+  description: "Bedingungen für Rückgabe, Stornierung und Erstattung von PLAYER ONE-Bestellungen.",
   path: "/retours",
 });
 
-export default function RetoursPage() {
+export default async function RetoursPage() {
+  const company = await getSiteSettings();
+  const seller = pending(company.legalName, "Firmenname");
+  const returnAddress = [company.street, [company.postalCode, company.city].filter(Boolean).join(" "), company.country]
+    .filter(Boolean)
+    .join(", ");
+
   return (
     <LegalPage
-      eyebrow="Informations"
-      title="Retours et remboursements."
-      updated="septembre 2026"
+      eyebrow="Informationen"
+      title="Rückgabe und Erstattung."
+      updated="5. Dezember 2026"
       sections={[
         {
-          id: "defaut",
-          title: "Produit défectueux ou non conforme",
+          id: "widerruf",
+          title: "Widerrufsrecht",
           content: (
             <p>
-              Si un article présente un défaut ou ne correspond pas à votre commande, <Link href="/contact">contactez-nous</Link>{" "}
-              dès sa réception en joignant quelques photos et votre référence de commande. Nous procédons à un échange
-              ou à un remboursement.
+              Verbraucher haben bei einem Fernabsatzvertrag das Recht, den Vertrag innerhalb von 14 Tagen ohne Angabe
+              von Gründen zu widerrufen. Die Frist beginnt mit dem Tag, an dem du oder ein von dir benannter Dritter,
+              der nicht der Beförderer ist, die Ware in Besitz genommen hat. Den Widerruf erklärst du einfach per
+              E-Mail — <Link href="/contact">kontaktiere uns</Link> mit deiner Bestellreferenz.
+            </p>
+          ),
+        },
+        {
+          id: "defaut",
+          title: "Defektes oder nicht konformes Produkt",
+          content: (
+            <p>
+              Wenn ein Artikel einen Mangel aufweist oder nicht deiner Bestellung entspricht, <Link href="/contact">kontaktiere uns</Link>{" "}
+              nach Erhalt mit einigen Bildern und deiner Bestellreferenz. Wir tauschen den Artikel um oder erstatten ihn.
             </p>
           ),
         },
         {
           id: "annulation",
-          title: "Annulation ou modification",
+          title: "Stornierung oder Änderung",
           content: (
             <p>
-              Tant que votre paiement n&apos;a pas été confirmé et que la commande n&apos;est pas en préparation, vous
-              pouvez l&apos;annuler ou la modifier sans frais en nous contactant.
+              Solange die Zahlung noch nicht bestätigt und die Bestellung nicht in Vorbereitung ist, kannst du sie
+              kostenlos stornieren oder ändern — kontaktiere uns dazu einfach.
             </p>
           ),
         },
         {
           id: "retour",
-          title: "Retour sous 14 jours",
+          title: "Rückgabe innerhalb von 14 Tagen",
           content: (
             <>
               <p>
-                Vous pouvez retourner un article dans les 14 jours suivant sa réception, sans avoir à justifier votre
-                décision, à condition qu&apos;il soit complet, non utilisé et dans son emballage d&apos;origine.
+                Unsere Verkaufspolitik erlaubt dir, eine Konsole innerhalb von 14 Tagen nach Erhalt zurückzugeben, ohne Gründe
+                anzugeben, sofern sie vollständig, unbenutzt und in der Originalverpackung ist.
               </p>
               <p>
-                Merci de nous <Link href="/contact">contacter</Link> avant tout envoi : nous vous indiquerons les
-                modalités de retour.
+                Bitte <Link href="/contact">kontaktiere uns</Link> vor jedem Versand: Wir teilen dir die
+                Rückgabemodalitäten mit.
               </p>
             </>
           ),
         },
+        {id:"console",title:"Die Rückgabe einer Konsole vorbereiten",content:<p>Nach der Einigung über die Rückgabemodalitäten entfernst du deine Konten, Zahlungsmittel und persönlichen Datenträger und setzt die Konsole — soweit möglich — zurück. Mitgelieferte Controller, Kabel und Zubehör liegen der Rückgabe bei, und das Gerät wird für den Transport geschützt. Falls ein Defekt das Zurücksetzen verhindert, melde dies vor dem Versand. Mängel und Nichtkonformitäten werden getrennt von der Rückgabe eines unbenutzten Artikels behandelt.</p>},
         {
-          id: "remboursement",
-          title: "Délais de remboursement",
+          id: "adresse",
+          title: "Rücksendeadresse",
           content: (
             <p>
-              En cas d&apos;annulation ou de retour accepté, le remboursement est effectué par virement bancaire dans un
-              délai de 5 à 7 jours ouvrables.
+              Rücksendungen sind an {seller}
+              {returnAddress ? (
+                <>
+                  , {returnAddress}
+                </>
+              ) : null} zu richten, nach vorheriger Absprache mit unserem Kundendienst.
+            </p>
+          ),
+        },
+        {
+          id: "formular",
+          title: "Muster-Widerrufsformular",
+          content: (
+            <p>
+              (Wenn du den Vertrag widerrufen willst, dann füllt bitte dieses Formular aus und sendet es zurück.) — An{" "}
+              {seller}
+              {returnAddress ? (
+                <>
+                  , {returnAddress}
+                </>
+              ) : null}
+              : Hiermit widerrufe(n) ich/wir den von mir/uns abgeschlossenen Vertrag über den Kauf der folgenden Waren
+              (Bestellreferenz: ______), bestellt am ______, erhalten am ______. Name, Adresse und Unterschrift des/der
+              Verbraucher(s): ______, Datum: ______.
+            </p>
+          ),
+        },
+        {
+          id: "remboursement",
+          title: "Erstattungsfristen",
+          content: (
+            <p>
+              Bei Stornierung oder akzeptierter Rückgabe erfolgt die Erstattung per Banküberweisung innerhalb von
+              5 bis 7 Werktagen.
             </p>
           ),
         },

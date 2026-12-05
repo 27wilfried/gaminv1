@@ -1,3 +1,4 @@
+import { containerDemo } from "@/lib/demo";
 import PageHeader from "./PageHeader";
 
 export type LegalSection = { id: string; title: string; content: React.ReactNode };
@@ -19,11 +20,12 @@ export default function LegalPage({
 }) {
   return (
     <>
+      {containerDemo && <div className="shell pt-8"><p className="border border-line bg-cream p-4 text-sm leading-6">Demo-Vorschau von PLAYER ONE: Bestellungen und Zahlungen sind deaktiviert. Diese Informationen beschreiben die geplante Funktionsweise der Boutique; aus einem Test des Warenkorbs entsteht kein Kauf und keine Lieferung. Kontakt- und Anmeldeformulare können weiterhin die eingegebenen Daten übermitteln.</p></div>}
       <PageHeader eyebrow={eyebrow} title={title} lead={lead}>
-        {updated && <p className="mt-6 text-sm text-muted">Dernière mise à jour : {updated}</p>}
+        {updated && <p className="mt-6 text-sm text-muted">Zuletzt aktualisiert: {updated}</p>}
       </PageHeader>
       <div className="shell grid grid-cols-1 gap-12 border-t border-line pb-24 pt-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-20 lg:pb-32 lg:pt-16">
-        <nav aria-label="Sommaire" className="hidden lg:block">
+        <nav aria-label="Inhaltsverzeichnis" className="hidden lg:block">
           <ol className="sticky top-28 space-y-3 text-sm">
             {sections.map((s, i) => (
               <li key={s.id}>

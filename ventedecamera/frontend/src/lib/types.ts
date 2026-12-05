@@ -93,6 +93,12 @@ export type SiteSettings = {
   legalName: string | null;
   /** Numéro IDE, ex. CHE-123.456.789 */
   uid: string | null;
+  /** Registre du commerce, ex. « Amtsgericht Charlottenburg (Berlin) » */
+  registryCourt: string | null;
+  /** Numéro d'immatriculation, ex. « HRB 244877 B » */
+  registryNumber: string | null;
+  /** Identifiant européen du registre, ex. « DEF1103R.HRB244877B » */
+  euid: string | null;
   street: string | null;
   postalCode: string | null;
   city: string | null;

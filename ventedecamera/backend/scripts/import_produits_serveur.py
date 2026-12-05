@@ -4,6 +4,7 @@
 #   cd ~/public_html/api && source ~/virtualenv/public_html/api/3.11/bin/activate
 #   ESSAI=1 python manage.py shell < ~/import-produits.py    # vérifie, n'enregistre rien
 #   python manage.py shell < ~/import-produits.py
+#   ZIP=~/import-drones.zip python manage.py shell < ~/import-produits.py   # un autre zip
 #
 # Un produit déjà présent (même nom) est ignoré : jamais de doublon, jamais de
 # modification. Un champ que le backend en ligne ne connaît pas encore est laissé
@@ -21,7 +22,7 @@ from django.utils.text import slugify
 
 from catalog.models import Category, Product, ProductImage
 
-ZIP = os.path.expanduser("~/import-produits.zip")
+ZIP = os.path.expanduser(os.environ.get("ZIP") or "~/import-produits.zip")
 ESSAI = bool(os.environ.get("ESSAI"))
 DECIMALES = {"price", "compare_at_price", "length_cm", "width_cm", "height_cm"}
 IGNORES = {"source", "category", "images"}
@@ -36,7 +37,7 @@ def champ_existe(nom):
 
 
 if not os.path.isfile(ZIP):
-    raise SystemExit(f"ERREUR : {ZIP} introuvable. Chargez import-produits.zip dans votre dossier personnel.")
+    raise SystemExit(f"ERREUR : {ZIP} introuvable. Chargez {os.path.basename(ZIP)} dans votre dossier personnel.")
 archive = zipfile.ZipFile(ZIP)
 produits = json.loads(archive.read("produits.json"))
 crees, deja, echecs, absents = 0, 0, 0, set()

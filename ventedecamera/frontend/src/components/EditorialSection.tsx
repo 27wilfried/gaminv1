@@ -22,18 +22,18 @@ export default function EditorialSection() {
           <Reveal className="max-w-lg">
             <p className="eyebrow flex items-center gap-3 text-accent">
               <span className="inline-block h-px w-8 bg-accent" aria-hidden="true" />
-              Notre regard
+              Unser Universum
             </p>
             <h2 id="titre-editorial" className="display-xl mt-6">
-              L&apos;image compte.
+              Das Spiel beginnt hier.
             </h2>
             <p className="lead mt-6 text-[#e9e4da]">
-              Choisissez l&apos;équipement qui vous permet de donner forme à votre vision. Un boîtier
-              fiable, une optique qui a du caractère, une lumière maîtrisée : chaque choix se voit dans
-              l&apos;image finale.
+              Wähle die Ausrüstung, mit der du deine Vision umsetzt. Ein verlässliches Gehäuse,
+              eine Optik mit Charakter, perfekt gesetztes Licht: Jede Entscheidung zeigt sich im
+              finalen Bild.
             </p>
             <Link href="/boutique" className="btn btn-outline-light mt-10">
-              Explorer
+              Entdecken
               <ArrowRightIcon className="btn-arrow h-4 w-4" />
             </Link>
           </Reveal>

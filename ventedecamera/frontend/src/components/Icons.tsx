@@ -33,6 +33,15 @@ export function SearchIcon(props: IconProps) {
   );
 }
 
+export function ShieldCheckIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.3-7.5 9.5-4.4-1.2-7.5-5.1-7.5-9.5V6L12 3z" />
+      <path d="M8.8 12.2l2.2 2.2 4.2-4.4" />
+    </Svg>
+  );
+}
+
 export function BagIcon(props: IconProps) {
   return (
     <Svg {...props}>
@@ -131,6 +140,10 @@ export function ReturnIcon(props: IconProps) {
       <path d="M4 9h10.5a5.5 5.5 0 010 11H11" />
     </Svg>
   );
+}
+
+export function GamepadIcon(props: IconProps) {
+  return <Svg {...props}><path d="M7 6h10c2 0 3 2 3.5 4l1 7c.3 2-1.5 3-3 1.5L15 15H9l-3.5 3.5C4 20 2.2 19 2.5 17l1-7C4 8 5 6 7 6Z"/><path d="M6 10h5m-2.5-2.5v5M16 10h.01M18 12h.01"/></Svg>;
 }
 
 export function CameraIcon(props: IconProps) {

@@ -24,7 +24,7 @@ export default function NewsletterForm() {
   if (status === "done") {
     return (
       <p className="border-l-2 border-accent pl-4 text-sm leading-relaxed text-white/80" role="status">
-        Merci ! Votre adresse est bien enregistrée.
+        Danke! Deine Adresse ist gespeichert.
       </p>
     );
   }
@@ -32,7 +32,7 @@ export default function NewsletterForm() {
   return (
     <form onSubmit={handleSubmit}>
       <label htmlFor="newsletter-email" className="sr-only">
-        Votre adresse e-mail
+        Deine E-Mail-Adresse
       </label>
       <div className="flex border-b border-white/30 transition-colors focus-within:border-accent">
         <input
@@ -41,7 +41,7 @@ export default function NewsletterForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Votre adresse e-mail"
+          placeholder="Deine E-Mail-Adresse"
           autoComplete="email"
           className="min-w-0 flex-1 bg-transparent py-3 text-[15px] text-white outline-none placeholder:text-white/45 focus-visible:outline-none"
         />
@@ -58,16 +58,16 @@ export default function NewsletterForm() {
         aria-hidden="true"
       />
       <button type="submit" disabled={status === "sending"} className="btn btn-primary mt-5 w-full sm:w-auto">
-        {status === "sending" ? "Inscription…" : "S'inscrire"}
+        {status === "sending" ? "Anmeldung…" : "Abonnieren"}
         <ArrowRightIcon className="btn-arrow h-4 w-4" />
       </button>
       {status === "error" && (
         <p className="mt-3 text-sm text-[#ff9b8f]" role="alert">
-          L&apos;inscription n&apos;a pas pu aboutir. Vérifiez l&apos;adresse et réessayez.
+          Die Anmeldung ist fehlgeschlagen. Prüfe die Adresse und versuche es erneut.
         </p>
       )}
       <p className="mt-4 text-xs leading-relaxed text-white/45">
-        Nouveautés et sélections, sans excès. Désinscription sur simple demande.
+        Neuheiten und Auswahlen – kein Spam. Abmeldung jederzeit auf Anfrage.
       </p>
     </form>
   );

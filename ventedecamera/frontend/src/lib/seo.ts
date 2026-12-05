@@ -14,7 +14,7 @@ export function pageMetadata({
   description: string;
   path: string;
   image?: { url: string; alt?: string };
-  /** Use the title as-is instead of « title — Numérique Photo ». */
+  /** Use the title as-is instead of « title — PLAYER ONE ». */
   absoluteTitle?: boolean;
 }): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} — ${site.name}`;

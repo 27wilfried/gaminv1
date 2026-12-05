@@ -10,6 +10,7 @@ const staticPages = [
   { path: "/a-propos", priority: 0.5 },
   { path: "/contact", priority: 0.5 },
   { path: "/livraison", priority: 0.4 },
+  { path: "/lieferablauf", priority: 0.4 },
   { path: "/retours", priority: 0.3 },
   { path: "/cgv", priority: 0.2 },
   { path: "/confidentialite", priority: 0.2 },

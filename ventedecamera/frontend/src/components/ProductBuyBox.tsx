@@ -1,16 +1,18 @@
 "use client";
 
+import { containerDemo } from "@/lib/demo";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useFormatPrice } from "@/lib/currency";
 import { isPurchasable } from "@/lib/format";
 import type { Product, StockCode } from "@/lib/types";
-import { ArrowRightIcon, BagIcon, CheckIcon, MinusIcon, PlusIcon } from "./Icons";
+import { ArrowRightIcon, BagIcon, CheckIcon, MinusIcon, PlusIcon, TruckIcon } from "./Icons";
 import Price from "./Price";
 import StockStatus from "./StockStatus";
 
 const MAX_QUANTITY = 99;
+const DEFAULT_DELIVERY_ESTIMATE = "2–4 Werktage";
 
 type Props = {
   product: Product;
@@ -49,6 +51,11 @@ export default function ProductBuyBox({ product, onImageChange }: Props) {
     ? `${selectedOption.finish} — ${selectedOption.configuration}`
     : (variant?.label ?? product.format ?? "");
   const purchasable = isPurchasable(stock);
+  // The product's own delay wins; items in stock otherwise get the shop's usual one.
+  // No default for pre-orders: they ship later.
+  const delivery =
+    product.deliveryEstimate ||
+    (stock === "in_stock" || stock === "low_stock" ? DEFAULT_DELIVERY_ESTIMATE : "");
   // The "compare at" price belongs to the base product price only.
   const compareAt = unitPrice === product.price ? product.compareAtPrice : null;
 
@@ -85,16 +92,21 @@ export default function ProductBuyBox({ product, onImageChange }: Props) {
     setAdded(true);
   }
 
-  const addLabel = !purchasable ? "Épuisé" : added ? "Ajouté au panier" : "Ajouter au panier";
+  const addLabel = !purchasable ? "Ausverkauft" : added ? "Hinzugefügt" : "In den Warenkorb";
 
   return (
     <>
-      <Price price={unitPrice} compareAt={compareAt} unit={unit || undefined} size="lg" />
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <Price price={unitPrice} compareAt={compareAt} unit={unit || undefined} size="lg" />
+        </div>
+        <p className="mt-1.5 text-xs text-muted">inkl. MwSt. · zzgl. Versandkosten</p>
+      </div>
 
       <div className="mt-8 space-y-7">
         {hasOptions && (
           <>
-            <OptionGroup label="Finition" value={finish}>
+            <OptionGroup label="Finish" value={finish}>
               {finishes.map((f) => {
                 const available = options.some((o) => o.finish === f && isPurchasable(o.stock));
                 return (
@@ -104,7 +116,7 @@ export default function ProductBuyBox({ product, onImageChange }: Props) {
                 );
               })}
             </OptionGroup>
-            <OptionGroup label="Configuration" value={configuration}>
+            <OptionGroup label="Konfiguration" value={configuration}>
               {configurations.map((c) => {
                 const option = options.find((o) => o.finish === finish && o.configuration === c);
                 return (
@@ -142,20 +154,25 @@ export default function ProductBuyBox({ product, onImageChange }: Props) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
           <StockStatus stock={stock} />
-          {product.deliveryEstimate && purchasable && (
-            <span className="text-sm text-muted">{product.deliveryEstimate}</span>
+          {delivery && (
+            <span className="inline-flex items-center gap-2 text-sm">
+              <TruckIcon className="h-4 w-4" />
+              <span>
+                <strong className="font-semibold">Lieferung:</strong> {delivery}
+              </span>
+            </span>
           )}
         </div>
 
         {/* Very narrow phones: the button drops below the quantity, full width. */}
         <div className="flex flex-wrap gap-3">
-          <div className="flex h-[52px] items-center border border-line" role="group" aria-label="Quantité">
+          <div className="flex h-[52px] items-center border border-line" role="group" aria-label="Menge">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               disabled={quantity <= 1}
               className="inline-flex h-full w-11 items-center justify-center transition-opacity disabled:opacity-30"
-              aria-label="Diminuer la quantité"
+              aria-label="Menge verringern"
             >
               <MinusIcon className="h-4 w-4" />
             </button>
@@ -167,7 +184,7 @@ export default function ProductBuyBox({ product, onImageChange }: Props) {
               onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
               disabled={quantity >= MAX_QUANTITY}
               className="inline-flex h-full w-11 items-center justify-center transition-opacity disabled:opacity-30"
-              aria-label="Augmenter la quantité"
+              aria-label="Menge erhöhen"
             >
               <PlusIcon className="h-4 w-4" />
             </button>
@@ -190,11 +207,11 @@ export default function ProductBuyBox({ product, onImageChange }: Props) {
         {added && (
           <div className="flex flex-wrap items-center justify-between gap-3 bg-cream px-4 py-3.5" role="status">
             <p className="text-sm">
-              <strong className="font-semibold">{quantity > 1 ? `${quantity} articles ajoutés` : "Article ajouté"}</strong>{" "}
+              <strong className="font-semibold">{quantity > 1 ? `${quantity} Artikel hinzugefügt` : "Artikel hinzugefügt"}</strong>{" "}
               · {formatPrice(unitPrice * quantity)}
             </p>
             <Link href="/panier" className="nav-link inline-flex items-center gap-2 text-[13px] font-semibold">
-              <span className="link-underline">Voir le panier</span>
+              <span className="link-underline">Warenkorb ansehen</span>
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
           </div>
@@ -202,14 +219,14 @@ export default function ProductBuyBox({ product, onImageChange }: Props) {
       </div>
 
       {/* Sticky purchase bar on mobile. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line bg-[#15161a]/95 px-4 py-3 backdrop-blur md:hidden">
         <div className="min-w-0">
           <p className="truncate text-xs text-muted">{label || product.name}</p>
           <p className="text-base font-semibold">{formatPrice(unitPrice * quantity)}</p>
         </div>
         <button type="button" onClick={handleAdd} disabled={!purchasable} className="btn btn-primary shrink-0 px-5">
           {added ? <CheckIcon className="h-4 w-4" /> : <BagIcon className="h-4 w-4" />}
-          {!purchasable ? "Épuisé" : added ? "Ajouté" : "Ajouter"}
+          {!purchasable ? "Ausverkauft" : added ? "Hinzugefügt" : "Hinzufügen"}
         </button>
       </div>
     </>
@@ -245,7 +262,7 @@ function OptionButton({
       disabled={disabled}
       aria-pressed={selected}
       className={`min-h-11 border px-4 py-2.5 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:text-muted disabled:line-through disabled:opacity-50 ${
-        selected ? "border-ink bg-ink text-white" : "border-line hover:border-ink"
+        selected ? "border-accent bg-accent text-[#111216]" : "border-line hover:border-accent"
       }`}
     >
       {children}

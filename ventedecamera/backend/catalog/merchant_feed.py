@@ -59,11 +59,11 @@ FEED_COLUMNS = [
 # product_detail ("section:attribute:value"), one repeated column each —
 # Google's syntax for repeated attributes in a text feed.
 PRODUCT_DETAILS = [
-    ("Caractéristiques", "Type d'appareil", "device_type"),
-    ("Caractéristiques", "Résolution", "resolution"),
-    ("Caractéristiques", "Taille du capteur", "sensor_size"),
-    ("Caractéristiques", "Connectivité", "connectivity"),
-    ("Garantie", "Durée de garantie", "warranty"),
+    ("Technische Daten", "Gerätetyp", "device_type"),
+    ("Technische Daten", "Auflösung", "resolution"),
+    ("Technische Daten", "Sensorgrösse", "sensor_size"),
+    ("Technische Daten", "Konnektivität", "connectivity"),
+    ("Garantie", "Garantiedauer", "warranty"),
 ]
 
 

@@ -17,10 +17,10 @@ export function discountPercent(price: number, compareAt: number | null): number
 }
 
 export const stockLabels: Record<StockCode, string> = {
-  in_stock: "En stock",
-  low_stock: "Stock limité",
-  preorder: "Précommande",
-  out_of_stock: "Épuisé",
+  in_stock: "Auf Lager",
+  low_stock: "Begrenzter Lagerbestand",
+  preorder: "Vorbestellung",
+  out_of_stock: "Ausverkauft",
 };
 
 export function isPurchasable(stock: StockCode): boolean {

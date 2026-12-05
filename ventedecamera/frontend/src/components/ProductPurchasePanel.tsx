@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { Product } from "@/lib/types";
 import ProductBuyBox from "./ProductBuyBox";
 import ProductGallery from "./ProductGallery";
@@ -28,11 +28,14 @@ export default function ProductPurchasePanel({
         override={optionImage}
       />
       <div className="lg:sticky lg:top-28 lg:self-start">
-        {header}
+        {/* Server-rendered slots are materialised from the flight payload on the
+            client without implicit keys — key them here so React's children
+            validation never sees a keyless sibling list. */}
+        <Fragment key="header">{header}</Fragment>
         <div className="mt-6">
           <ProductBuyBox product={product} onImageChange={setOptionImage} />
         </div>
-        {footer}
+        <Fragment key="footer">{footer}</Fragment>
       </div>
     </div>
   );

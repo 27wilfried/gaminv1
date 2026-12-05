@@ -68,7 +68,7 @@ esac
 title "2. Configuration cPanel"
 HTACCESS="$(grep -l -s "PassengerAppRoot \"$APP_ROOT\"" "$HOME"/public_html/.htaccess "$HOME"/public_html/*/.htaccess "$HOME"/*/.htaccess 2>/dev/null | head -1)"
 if [ -z "$HTACCESS" ]; then
-  warn "Aucun domaine n'est relié à $APP_ROOT. Dans « Setup Node.js App », vérifiez : Application root = ${APP_ROOT#"$HOME"/}, Application URL = numeriquephoto.ch, Application startup file = app.js."
+  warn "Aucun domaine n'est relié à $APP_ROOT. Dans « Setup Node.js App », vérifiez : Application root = ${APP_ROOT#"$HOME"/}, Application URL = konsolenhaus.de, Application startup file = app.js."
 else
   DOCROOT="$(dirname "$HTACCESS")"
   ok "Domaine relié (dossier du domaine : $DOCROOT)"
@@ -198,7 +198,7 @@ fi
 CACHE_TEST="$SITE_URL/?test-cache=$(date +%s)"
 curl -s -o /dev/null -m 30 "$CACHE_TEST"
 if curl -s -D - -o /dev/null -m 30 "$CACHE_TEST" | tr -d '\r' | grep -q -i -E '^(edge-cache-engine-hit|x-cache|x-litespeed-cache): *hit'; then
-  warn "Le cache de LWS (Varnish) garde les pages malgré les en-têtes du site : après une mise à jour ou une modification dans l'admin, d'anciennes pages seraient servies. Désactivez ce cache pour numeriquephoto.ch dans votre espace LWS."
+  warn "Le cache de LWS (Varnish) garde les pages malgré les en-têtes du site : après une mise à jour ou une modification dans l'admin, d'anciennes pages seraient servies. Désactivez ce cache pour konsolenhaus.de dans votre espace LWS."
 else
   ok "Le cache de LWS ne garde pas les pages : mises à jour visibles immédiatement"
 fi

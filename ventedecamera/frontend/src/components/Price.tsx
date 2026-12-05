@@ -29,16 +29,16 @@ export default function Price({
 
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 ${className}`}>
-      {fromPrice && <span className="text-xs font-medium uppercase tracking-wider text-muted">Dès</span>}
+      {fromPrice && <span className="text-xs font-medium uppercase tracking-wider text-muted">Ab</span>}
       <span className={priceClass}>
-        <span className="sr-only">{discount ? "Prix promotionnel : " : "Prix : "}</span>
+        <span className="sr-only">{discount ? "Aktionspreis: " : "Preis: "}</span>
         {formatPrice(price)}
       </span>
       {unit && <span className="text-xs text-muted">/ {unit}</span>}
       {discount && compareAt && (
         <>
           <span className="text-sm text-muted line-through decoration-1">
-            <span className="sr-only">Prix habituel : </span>
+            <span className="sr-only">Normaler Preis: </span>
             {formatPrice(compareAt)}
           </span>
           {showDiscountBadge && <span className="badge badge-accent">−{discount} %</span>}

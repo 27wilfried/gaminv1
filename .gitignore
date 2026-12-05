@@ -42,3 +42,11 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# --- Local-only previews and working data ------------------------------------
+ventedecamera/apercu-facture/
+ventedecamera/backend/backups/
+ventedecamera/frontend/hero*-preview.png
+ventedecamera/frontend/selection-terminal-preview.png
+ventedecamera/frontend/scripts/__local_transfer__/
+ventedecamera/.next-gaming-check/

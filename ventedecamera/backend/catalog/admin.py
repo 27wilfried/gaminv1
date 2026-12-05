@@ -129,7 +129,7 @@ class ProductForm(forms.ModelForm):
         if self.instance.brand and self.instance.brand not in brands:
             brands.append(self.instance.brand)
         self.fields["brand"].widget = forms.Select(choices=[("", "— Aucune —")] + [(b, b) for b in brands])
-        self.fields["brand"].help_text = "Facultatif. Conseillé pour un appareil photo : il apparaît alors sous sa marque dans le menu du site."
+        self.fields["brand"].help_text = "Facultatif. Fabricant de la console ou de l’accessoire."
         self.fields["category"].queryset = Category.objects.filter(
             Q(is_active=True) | Q(pk=self.instance.category_id)
         )
@@ -192,7 +192,7 @@ class ProductAdmin(admin.ModelAdmin):
             "Accessoires compatibles",
             {
                 "fields": ("accessories",),
-                "description": "Pour un appareil photo : tapez le nom des accessoires à proposer sur sa fiche "
+                "description": "Pour une console : tapez le nom des accessoires compatibles à proposer sur sa fiche "
                 "(seuls les produits de la catégorie Accessoires apparaissent).",
             },
         ),

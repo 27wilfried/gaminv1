@@ -1,7 +1,8 @@
+import { containerDemo } from "./demo";
 import { defaultSiteSettings } from "./site";
 import type { Category, FaqItem, Product, ProductOption, ProductSpecs, SiteSettings, StockCode, Variant } from "./types";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api").replace(/\/$/, "");
 
 type ApiPaginated<T> = {
   count: number;
@@ -48,6 +49,10 @@ type ApiCategory = {
 };
 
 type ApiProductList = {
+  condition?: ProductSpecs["condition"];
+  length_cm?: string | null;
+  width_cm?: string | null;
+  height_cm?: string | null;
   id: number;
   slug: string;
   name: string;
@@ -215,6 +220,7 @@ function mapListProduct(p: ApiProductList): Product {
     sku: p.sku ?? "",
     gtin: p.gtin ?? "",
     mpn: p.mpn ?? "",
+    specs: p.condition ? { condition: p.condition, lengthCm: toNumberOrNull(p.length_cm ?? null), widthCm: toNumberOrNull(p.width_cm ?? null), heightCm: toNumberOrNull(p.height_cm ?? null), weightGrams: null, color: "", deviceType: "", resolution: "", sensorSize: "", connectivity: "", warranty: "" } : undefined,
     category: p.category,
     categorySlug: p.category_slug,
     format: p.format_label,
@@ -311,6 +317,9 @@ type ApiSiteSettings = {
   tagline: string;
   legal_name: string;
   uid: string;
+  registry_court: string;
+  registry_number: string;
+  euid: string;
   street: string;
   postal_code: string;
   city: string;
@@ -332,6 +341,9 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
     tagline: textOrNull(s.tagline),
     legalName: textOrNull(s.legal_name),
     uid: textOrNull(s.uid),
+    registryCourt: textOrNull(s.registry_court),
+    registryNumber: textOrNull(s.registry_number),
+    euid: textOrNull(s.euid),
     street: textOrNull(s.street),
     postalCode: textOrNull(s.postal_code),
     city: textOrNull(s.city),
@@ -396,6 +408,7 @@ export type OrderResponse = {
 };
 
 export async function createOrder(payload: CreateOrderPayload): Promise<OrderResponse> {
+  if (containerDemo) throw new Error("Demo-Vorschau: Bestellungen deaktiviert.");
   return apiFetch<OrderResponse>("/orders/", {
     method: "POST",
     body: JSON.stringify(payload),

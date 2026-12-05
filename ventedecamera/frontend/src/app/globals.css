@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Numérique Photo — design system
+   PLAYER ONE — design system
    Palette : noir / crème / blanc, vert lime réservé aux accents
    (CTA principaux, éléments actifs, labels, badges).
    ========================================================================== */
 
 @theme {
-  --color-ink: #111111;
-  --color-ink-deep: #080808;
-  --color-cream: #f4f0e8;
-  --color-accent: #d7ff3f;
-  --color-accent-hover: #c8f21f;
-  --color-muted: #6b6b6b;
-  --color-line: #e8e5de;
-  --color-danger: #b42318;
+  /* Dark gaming theme — charcoal base, warm bronze/orange accents. */
+  --color-ink: #f2f3f8;
+  --color-ink-deep: #101114;
+  --color-cream: #111216;
+  --color-accent: #d7853f;
+  --color-accent-hover: #e59a55;
+  --color-muted: #a5a29a;
+  --color-line: #33353b;
+  --color-danger: #e5484d;
 
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -62,12 +63,12 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 :root {
-  /* Couleur de l'anneau de focus clavier — surchargée dans les sections sombres. */
-  --focus: var(--color-ink);
+  /* Anneau de focus sur fond sombre. */
+  --focus: var(--color-accent);
 }
 
 html {
@@ -75,11 +76,17 @@ html {
 }
 
 body {
-  background: #ffffff;
+  background: #101114;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  /* Mobile : le halo de tap natif casse l'identité — retour tactile maison ci-dessous. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
@@ -128,7 +135,7 @@ body {
 
   .display-xl {
     font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.02;
     letter-spacing: -0.035em;
   }
@@ -147,7 +154,7 @@ body {
 
   .display-lg {
     font-size: clamp(2.125rem, 1.45rem + 2.4vw, 3.25rem);
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.05;
     letter-spacing: -0.03em;
   }
@@ -246,13 +253,15 @@ body {
     color: var(--color-ink);
   }
 
-  /* Plein noir (sur fond lime ou crème). */
+  /* Plein charcoal (sur fond clair ou accent). */
   .btn-dark {
-    background: var(--color-ink);
+    background: #202126;
+    border-color: #3a3b40;
     color: #ffffff;
   }
   .btn-dark:hover:not(:disabled) {
-    background: #2a2a2a;
+    background: #2a2b30;
+    border-color: #4a4b50;
   }
 
   /* Lien texte souligné. */
@@ -284,21 +293,21 @@ body {
     padding: 13px 16px;
     border: 1px solid var(--color-line);
     border-radius: 0;
-    background: #ffffff;
+    background: #191a1e;
     color: var(--color-ink);
     font-size: 16px;
     outline: none;
     transition: border-color 0.2s;
   }
   .field::placeholder {
-    color: #9a9a9a;
+    color: #8a8880;
   }
   .field:hover {
-    border-color: #cfcbc2;
+    border-color: #4a4c52;
   }
   .field:focus {
-    border-color: var(--color-ink);
-    box-shadow: 0 0 0 1px var(--color-ink);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
   }
   .field:focus-visible {
     /* The border + inner shadow already mark the focus. */
@@ -338,7 +347,7 @@ body {
     color: var(--color-ink);
   }
   .badge-dark {
-    background: var(--color-ink);
+    background: #202126;
     color: #ffffff;
   }
 
@@ -380,3 +389,416 @@ body {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Mobile / tactile : fluidité et micro-interactions.
+   Sur écran tactile les effets :hover « collent » après un tap — on les
+   neutralise et on les remplace par un retour de pression :active.
+   ========================================================================== */
+@media (hover: none) {
+  .game-card:hover,
+  .reference-promo:hover,
+  .universe-card:hover,
+  .cat-card:hover,
+  .reference-advice-grid>a:hover,
+  .reference-guides>a:hover,
+  .reference-services>div:hover,
+  .reference-home .reference-promo:hover,
+  .reference-home .game-card.botanical-card:hover {
+    transform: none;
+  }
+  /* Retour de pression : la carte s'enfonce brièvement sous le doigt. */
+  .game-card:active,
+  .reference-promo:active,
+  .universe-card:active,
+  .cat-card:active,
+  .reference-advice-grid>a:active,
+  .reference-guides>a:active {
+    transform: scale(0.98);
+    transition: transform 0.12s ease;
+  }
+}
+/* Boutons d'ajout au panier : enfoncement tactile (tous écrans). */
+.retail-add:active:not(:disabled),
+.shop-add:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Badge du panier : « pop » quand le compteur change (voir Header.tsx, key=). */
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.badge-pop {
+  animation: badge-pop 0.35s var(--ease-premium) both;
+}
+
+/* Menu mobile : les liens entrent en cascade quand le panneau s'ouvre. */
+.menu-item {
+  opacity: 0;
+  transform: translateX(16px);
+  transition:
+    opacity 0.45s var(--ease-premium),
+    transform 0.45s var(--ease-premium);
+}
+.menu-open .menu-item {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .badge-pop {
+    animation: none;
+  }
+}
+
+.container-door { background: repeating-linear-gradient(90deg, #183b53 0px, #183b53 22px, #262b29 23px, #262b29 29px, #2b4b60 30px, #183b53 33px); border-bottom: 8px solid #262b29; }
+
+/* Reference storefront: compact retail composition, red / white / charcoal. */
+.reference-header{background:#202020;color:white}.reference-top{background:#c9702e;text-align:center;font-size:10px;letter-spacing:.07em;padding:8px 15px;line-height:1.4}.reference-mainnav{display:flex;align-items:center;gap:25px;min-height:79px}.reference-mainnav nav{display:flex;gap:22px;font-size:12px;white-space:nowrap}.reference-mainnav nav a:first-child{color:#e8934f}.reference-search{display:flex;background:white;color:#222;height:39px;flex:1;min-width:120px;border-radius:2px}.reference-search input{min-width:0;flex:1;padding:0 15px;font-size:11px;outline:none}.reference-search button{padding:10px}.reference-language{font-size:10px;white-space:nowrap;color:#bbb}.reference-cart{position:relative}.reference-cart span{position:absolute;right:-6px;top:-9px;background:#c9702e;border-radius:50%;font-size:9px;padding:1px 5px}.mobile-search{display:none}.reference-categories{background:white;color:#161616;border-bottom:1px solid #eee}.reference-categories>.shell{display:flex;justify-content:center;gap:42px;padding-top:17px;padding-bottom:17px;font:600 13px var(--font-montserrat);text-transform:uppercase}.reference-hero{position:relative;background:radial-gradient(ellipse at 40% 65%,#282292 0%,#0b0b34 55%,#030716 100%);color:white;overflow:hidden}.hero-rays{position:absolute;inset:-60%;opacity:.5;background:repeating-conic-gradient(from 10deg at 50% 50%,transparent 0deg 3deg,#6962ff88 3.1deg 3.25deg,transparent 3.4deg 6deg);transform:perspective(600px) rotateX(30deg);mask-image:radial-gradient(ellipse,transparent 8%,#000 40%,transparent 70%)}.reference-hero-inner{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:530px;gap:60px}.reference-hero-product{height:440px;position:relative;filter:drop-shadow(0 15px 35px #7771ff80);transform:rotate(-12deg)}.reference-hero-copy p{font:500 21px var(--font-montserrat);margin-bottom:12px}.reference-hero h1{font-size:clamp(38px,4.4vw,66px);font-weight:700;line-height:.98;letter-spacing:.005em;margin:0 0 30px}.reference-white-button{display:inline-flex;align-items:center;justify-content:space-between;gap:22px;background:#fff;color:#1b1b1b;padding:14px 24px;font-size:11px;font-weight:600;border-radius:2px}.reference-white-button:hover{background:#e9e8ff}.reference-dots{position:absolute;bottom:20px;left:50%;display:flex;gap:8px;transform:translateX(-50%)}.reference-dots button{width:44px;height:16px;border-bottom:2px solid #ffffff55}.reference-dots button.active{border-color:white}.reference-home{background:white;color:#181818}.reference-section{padding:55px 0 0}.reference-section-title{font-size:26px;line-height:1.1;font-weight:600;text-transform:uppercase;letter-spacing:0;margin:0 0 26px}.reference-section-title>span{color:#d7a866}.reference-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.reference-tile{position:relative;isolation:isolate;overflow:hidden;background:#f2f2f5;min-height:218px;border-radius:3px;padding:28px;display:block}.reference-tile>div{position:relative;z-index:2;pointer-events:none;width:55%}.reference-tile small{background:#ffffffba;padding:3px 7px;color:#8b8b8b;font-size:9px;white-space:nowrap}.reference-tile h3{font-size:27px;line-height:1.05;font-weight:600;margin-top:14px}.reference-tile img{width:67%!important;height:94%!important;left:auto!important;right:-4%!important;top:8%!important;transition:transform .3s}.reference-tile:hover img{transform:scale(1.06)}.reference-tile>span{position:absolute;bottom:12px;right:15px;z-index:3;font-size:10px;background:#ffffffde;padding:4px 7px}.tile-1 img,.tile-2 img{object-fit:cover!important;mix-blend-mode:multiply;opacity:.9}.reference-duo{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:38px}.reference-promo{display:block;position:relative;overflow:hidden;min-height:200px;background:#10121b;color:white;border-radius:3px}.reference-promo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000c,transparent)}.reference-promo img{transition:transform .4s}.reference-promo:hover img{transform:scale(1.04)}.reference-promo>div{position:relative;z-index:1;padding:25px;max-width:75%}.reference-promo p{font:500 13px var(--font-montserrat)}.reference-promo h3{font-size:32px;font-weight:600;line-height:1.05;margin:8px 0 20px}.reference-promo .reference-white-button{padding:8px 14px;font-size:10px}.reference-section-bar{display:flex;align-items:center;gap:30px;margin-bottom:26px}.reference-section-bar .reference-section-title{margin:0}.reference-section-bar nav{display:flex;gap:20px;margin-left:auto;font-size:11px;color:#777}.reference-section-bar nav a{padding:5px 10px}.reference-section-bar nav .selected{color:white;background:#c9702e;border-radius:2px}.reference-more{font-size:11px;margin-left:auto;white-space:nowrap}.reference-products{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.game-card{display:flex;flex-direction:column;background:white;color:#222;border:1px solid #e9e9e9;border-radius:2px;overflow:hidden;transition:box-shadow .2s}.game-card:hover{box-shadow:0 8px 24px #0000000c}.game-card-photo{position:relative;display:block;aspect-ratio:1.15;background:white;overflow:hidden}.game-card-photo img{object-fit:contain;padding:24px}.shop-condition{position:absolute;top:12px;left:12px;font-size:9px;text-transform:uppercase;color:#777;background:#f5f5f5;padding:3px 5px;z-index:2}.shop-format{position:absolute;bottom:8px;left:12px;font-size:9px;color:#777}.game-card h3{font-size:17px;font-weight:500}.game-card>div{padding:15px}.game-card .shop-add{display:flex;justify-content:center;align-items:center;gap:8px;background:#222;color:white;padding:10px;font-size:10px;min-height:36px;border-radius:2px;width:100%;transition:background .2s}.game-card .shop-add:hover{background:#c9702e}.game-card .shop-add:disabled{opacity:.65}.game-card>div>p{font-size:10px}.game-card>div>div.pt-5{padding-top:10px}.game-card>div>div:last-of-type{font-size:10px}.reference-brands{display:flex;align-items:center;justify-content:space-around;gap:25px;padding:36px 0;border-bottom:1px solid #eee;margin-bottom:32px;font-weight:700;font-size:21px;letter-spacing:-.04em}.brand-xbox{color:#238526}.brand-nintendo{color:#c9702e;border:2px solid;border-radius:20px;padding:0 12px}.reference-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.reference-trio .reference-promo{min-height:190px}.reference-trio .reference-promo>div{max-width:80%}.reference-trio .reference-promo h3{font-size:26px}.reference-special{margin-top:42px;padding:30px 0 40px;background:linear-gradient(120deg,#111726 40%,#171d39 75%,#65132d);color:white;overflow:hidden;position:relative}.reference-special-head{display:flex;align-items:center;justify-content:space-between;min-height:260px}.reference-special-head p{font:500 17px var(--font-montserrat)}.reference-special h2{font-size:38px;line-height:1.1;font-weight:600;margin:12px 0 22px}.reference-special h2 span{color:#d9a96d}.reference-special-head>img{object-fit:contain;width:340px;height:260px;transform:rotate(-15deg);filter:drop-shadow(0 0 30px #b99fff55)}.reference-wide{margin-top:36px}.reference-wide .reference-promo{min-height:180px}.reference-wide .reference-promo img{object-position:center 48%}.reference-wide .reference-promo>div{padding:28px 35px}.reference-wide .reference-promo h3{font-size:36px}.reference-discover{display:grid;grid-template-columns:3fr 1fr;gap:20px}.reference-discover .reference-products{grid-template-columns:repeat(3,minmax(0,1fr))}.reference-discover>.reference-promo>div{max-width:100%;padding:20px}.reference-discover>.reference-promo h3{font-size:29px}.reference-services{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:35px 0;border-bottom:1px solid #ddd;margin-top:36px}.reference-services>div{display:flex;gap:12px;align-items:center}.reference-services>div>span{font-size:29px;color:#c9702e}.reference-services strong{font-size:11px;font-weight:500}.reference-services p{font-size:9px;color:#888;margin-top:3px}.reference-advice{background:#f5f5f7;margin-top:35px;padding:35px 28px}.reference-advice>.reference-section-title{text-align:center}.reference-advice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.reference-advice-grid>a{padding:24px;background:white}.reference-advice-grid h3{font-size:21px;font-weight:600}.reference-advice-grid p{font-size:12px;color:#777;line-height:1.8;margin:12px 0 18px}.reference-advice-grid span,.reference-guides span{font-size:10px;color:#d7a866}.reference-guides{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.reference-guide-image{position:relative;height:190px;background:#f2f2f6;margin-bottom:17px;overflow:hidden}.reference-guides>a:first-child img{object-fit:cover}.reference-guides small{font-size:9px;color:#9b9b9b}.reference-guides h3{font-size:23px;font-weight:600;line-height:1.15;margin:9px 0}.reference-guides p{font-size:12px;color:#777;line-height:1.7;margin-bottom:12px}.reference-community{padding:45px 0 35px}.reference-community h2{text-align:center;font-size:22px}.reference-community>div{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.reference-community a{position:relative;height:125px}.reference-footer-news{border-bottom:1px solid #ffffff20}.reference-footer-news>.shell{display:flex;align-items:center;justify-content:space-between;gap:30px;padding-top:28px;padding-bottom:28px}.reference-footer-news h2{font-size:24px;font-weight:600}.reference-footer-news p{font-size:11px;color:#aaa;margin-top:6px}.reference-footer-news form{min-width:350px}.reference-footer-news input{background:white!important;color:#222!important;border-radius:2px!important}.gaming-store{background:#101114;color:#f2f3f8}.btn{border-radius:2px}.btn-primary{color:white}.gaming-cta{display:inline-flex;background:#c9702e;color:white;padding:14px 22px;font-size:12px}.gaming-kicker{font-size:11px;color:#c9702e}.on-dark{background:#202020}.on-dark h2{color:white}.on-dark .text-accent{color:#ee504b}
+@media(min-width:1500px){.reference-hero-inner{min-height:570px}}@media(max-width:1100px){.reference-mainnav{gap:18px}.reference-mainnav nav{gap:12px}.reference-language{display:none}.reference-categories>.shell{gap:25px}.reference-tile{padding:20px;min-height:190px}.reference-tile h3{font-size:24px}.reference-products{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.reference-hero-inner{gap:25px;min-height:460px}.reference-hero-product{height:370px}.reference-section-bar nav{gap:4px}}
+@media(max-width:767px){.reference-top{font-size:8px;letter-spacing:0}.reference-mainnav{min-height:67px;gap:18px}.reference-mainnav nav,.reference-search{display:none}.reference-cart{margin-left:auto}.mobile-search{display:block}.reference-categories>.shell{justify-content:flex-start;gap:27px;overflow:auto;white-space:nowrap;padding-top:13px;padding-bottom:13px;font-size:12px}.reference-hero-inner{min-height:620px;display:flex;flex-direction:column;gap:0;padding-top:22px;padding-bottom:48px}.reference-hero-product{width:100%;height:300px;flex-shrink:0}.reference-hero-copy{width:100%;text-align:center}.reference-hero-copy p{font-size:15px}.reference-hero h1{font-size:43px;margin-bottom:22px}.reference-hero .reference-white-button{padding:12px 20px}.reference-section{padding-top:35px}.reference-section-title{font-size:23px;margin-bottom:20px}.reference-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.reference-tile{min-height:175px;padding:16px 12px}.reference-tile small{font-size:7px;padding:2px 3px}.reference-tile h3{font-size:21px}.reference-tile img{height:78%!important;top:24%!important;right:-8%!important}.reference-tile>span{font-size:8px;bottom:8px;right:8px}.reference-duo{gap:14px;margin-top:24px;grid-template-columns:1fr}.reference-promo{min-height:175px}.reference-promo h3{font-size:29px}.reference-section-bar{flex-wrap:wrap;gap:15px;margin-bottom:20px}.reference-section-bar nav{order:3;width:100%;margin:0;justify-content:space-between;font-size:10px}.reference-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-card-photo img{padding:18px 10px}.game-card>div{padding:12px}.game-card h3{font-size:16px}.game-card .shop-add{font-size:9px;padding:8px 4px;gap:5px}.game-card>div>div:last-of-type{flex-wrap:wrap}.reference-brands{flex-wrap:wrap;font-size:17px;gap:20px;padding:26px 0;margin-bottom:24px}.reference-trio{grid-template-columns:1fr;gap:12px}.reference-trio .reference-promo{min-height:165px}.reference-special{margin-top:28px;padding-top:20px}.reference-special-head{position:relative;min-height:280px}.reference-special-head>div{position:relative;z-index:1}.reference-special-head>img{position:absolute;width:200px;right:-35px;top:0;opacity:.3}.reference-special h2{font-size:29px}.reference-special-head p{font-size:13px}.reference-discover{grid-template-columns:1fr}.reference-discover .reference-products{grid-template-columns:repeat(2,minmax(0,1fr))}.reference-discover .reference-products>article:last-child{display:none}.reference-discover>.reference-promo{min-height:170px}.reference-services{grid-template-columns:repeat(2,1fr);gap:22px 12px;margin-top:20px;padding:25px 0}.reference-services strong{font-size:10px}.reference-services p{font-size:8px}.reference-advice{padding:25px 16px}.reference-advice-grid,.reference-guides{grid-template-columns:1fr}.reference-advice-grid{gap:12px}.reference-advice-grid>a{padding:20px}.reference-guides{gap:27px}.reference-guide-image{height:210px}.reference-community h2{font-size:20px}.reference-community a{height:75px}.reference-community>div{gap:4px}.reference-footer-news>.shell{flex-direction:column;align-items:stretch;gap:18px}.reference-footer-news form{min-width:0}.reference-footer-news h2{font-size:23px}}
+.reference-hero-product img[src*="controller"]{filter:sepia(.45) saturate(1.9) hue-rotate(185deg) brightness(1.15)}
+.game-card>div>p.flex{background:#e9f5e9;color:#43894b;padding:4px 7px;width:fit-content;font-size:9px}.game-card>div>p.flex:has(.bg-gray-400){background:#eee;color:#777}
+@media(prefers-reduced-motion:reduce){.reference-home img,.reference-home article{transition:none!important}}
+/* Full-bleed category photography: the sharp product stays complete over a soft photographic backdrop. */
+.category-product-hero{background:#20252b;color:white}
+.category-hero-backdrop{z-index:-3;object-fit:cover;object-position:center 55%;filter:blur(22px);transform:scale(1.06)}
+.category-hero-image{z-index:-2;object-fit:contain;object-position:88% center}
+.category-hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,15,20,.96) 0%,rgba(12,15,20,.83) 34%,rgba(12,15,20,.22) 60%,transparent 75%)}
+.category-product-hero .category-product-hero-copy{max-width:48%}
+@media(max-width:767px){.category-product-hero>.shell{min-height:720px;justify-content:flex-start;padding-top:32px;padding-bottom:380px}.category-product-hero .category-product-hero-copy{max-width:100%}.category-product-hero-copy .display-xl{font-size:44px}.category-product-hero-copy .lead{font-size:15px}.category-hero-image{height:390px!important;top:auto!important;bottom:0;object-position:center bottom}.category-hero-shade{background:linear-gradient(180deg,rgba(12,15,20,.94) 0%,rgba(12,15,20,.88) 31%,rgba(12,15,20,.1) 52%,transparent 65%)}}
+.category-hero-image{mask-image:linear-gradient(90deg,transparent 66%,#000 75%,#000 86%,transparent 94%)}
+@media(max-width:767px){.category-hero-image{mask-image:linear-gradient(90deg,transparent 10%,#000 24%,#000 76%,transparent 90%);mask-composite:intersect;mask-image:linear-gradient(90deg,transparent 10%,#000 24%,#000 76%,transparent 90%),linear-gradient(180deg,transparent,#000 20%);}.category-product-hero .category-product-hero-copy{max-width:100%}}
+/* Product cards follow the supplied cream frame / white inset reference. */
+.retail-card.botanical-card {
+  height: 100%; padding: 12px; background: #f8f6ef; border: 1px solid #ece8dd;
+  border-radius: 0; box-shadow: inset 0 0 0 3px #fff; color: #171a17;
+}
+.retail-card.botanical-card:hover { box-shadow: inset 0 0 0 3px #fff, 0 5px 18px #282b2409; }
+.retail-photo {
+  display: flex; position: relative; align-items: center; justify-content: center;
+  aspect-ratio: 1.22; overflow: hidden; background: #f1f0e9; margin: 0;
+}
+.retail-photo .retail-product-image { object-fit: contain; padding: 0; transition: transform .3s ease; }
+.retail-photo:hover .retail-product-image { transform: scale(1.025); }
+.game-card.botanical-card > .retail-info {
+  display: flex; flex: 1; flex-direction: column; background: white; padding: 13px 12px 12px; gap: 0;
+}
+.retail-labels { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; margin-bottom: 9px; }
+.retail-labels span {
+  display: inline-flex; align-items: center; border: 1px solid #c4d4d8; background: #eff6f8;
+  padding: 4px 9px; font-size: 8px; line-height: 1.2; letter-spacing: .09em; text-transform: uppercase; color: #4e5659;
+}
+.retail-labels span:nth-child(n+2) { border-color: #d1c9b6; background: #f9f6ee; color: #55554d; }
+.retail-title h3 {
+  font-family: var(--font-poppins), sans-serif; font-size: 12px; font-weight: 500; line-height: 1.45;
+  letter-spacing: .035em; text-transform: uppercase; min-height: 0; margin: 0; color: #111511;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.game-card.botanical-card .retail-brand { margin: 2px 0 14px; font-size: 10px; line-height: 1.4; color: #92958d; }
+.retail-facts { display: grid; grid-template-columns: 1fr 1.2fr; margin: 0 0 12px; }
+.retail-facts > div { min-width: 0; }
+.retail-facts > div + div { padding-left: 14px; margin-left: 10px; border-left: 1px solid #ecece7; }
+.retail-facts dt { margin-bottom: 4px; font-size: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: .13em; color: #91b5c1; }
+.retail-facts dd { font-size: 10px; line-height: 1.4; color: #242821; overflow-wrap: anywhere; }
+.retail-price-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #ecece7; padding-top: 12px; margin-top: auto; min-height: 41px; }
+.retail-price-row > p { color: #151a15; font-size: 12px; }
+.retail-price-row > p > span.font-semibold { font-size: 17px; font-weight: 600; }
+.retail-rating { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; color: #f5c518; font-size: 11px; letter-spacing: .07em; }
+.retail-rating small { font-size: 9px; color: #66695e; letter-spacing: 0; }.rating-empty { color: #dedccf; }
+.retail-add {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 38px;
+  padding: 10px 6px; margin-top: 13px; border: 1px solid #272b23; background: #272b23; color: white;
+  font-size: 9px; line-height: 1.4; letter-spacing: .13em; text-transform: uppercase; transition: background .2s;
+}
+.retail-add:hover { background: #42483b; border-color: #42483b; }.retail-add:disabled { opacity: .65; }
+.retail-cart-link { font-size: 10px; text-align: center; margin-top: 8px; text-decoration: underline; }
+@media(max-width:639px) {
+  .retail-card.botanical-card { padding: 7px; box-shadow: inset 0 0 0 2px white; }
+  .game-card.botanical-card > .retail-info { padding: 10px 8px; }
+  .retail-photo { aspect-ratio: 1; }.retail-labels { gap: 4px; margin-bottom: 7px; min-height: 18px; }
+  .retail-labels span { padding: 3px 5px; font-size: 7px; letter-spacing: .04em; }
+  .retail-title h3 { font-size: 10px; min-height: 0; -webkit-line-clamp: 3; }
+  .game-card.botanical-card .retail-brand { font-size: 8px; margin-bottom: 10px; }
+  .retail-facts { grid-template-columns: 1fr 1.2fr; margin-bottom: 9px; }
+  .retail-facts > div + div { padding-left: 6px; margin-left: 6px; border-left: 1px solid #ecece7; }
+  .retail-facts dt { font-size: 7px; letter-spacing: .05em; margin-bottom: 2px; }.retail-facts dd { font-size: 9px; }
+  .retail-price-row { padding-top: 9px; flex-wrap: wrap; min-height: 34px; }
+  .retail-price-row > p > span.font-semibold { font-size: 15px; }
+  .retail-add { font-size: 8px; min-height: 38px; letter-spacing: .07em; margin-top: 10px; }
+}
+/* Premium gaming universe section: charcoal, bronze and restrained orange light. */
+.reference-home .universe-section{position:relative;isolation:isolate;overflow:hidden;margin-top:50px;padding:34px;background:radial-gradient(ellipse at 92% 4%,#352619 0,transparent 31%),linear-gradient(135deg,#111216 0%,#191a1e 56%,#101114 100%);color:#f8f5ef;border:1px solid #3b3328;border-radius:5px;box-shadow:0 18px 50px #10111418}
+.universe-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:23px}
+.universe-heading>div>p{margin:0 0 10px;color:#c7a875;font-size:9px;font-weight:600;letter-spacing:.2em}
+.universe-heading>div>p span{color:#f17832}
+.universe-heading h2{margin:0;font-size:clamp(28px,3.5vw,42px);font-weight:650;letter-spacing:-.045em;line-height:1}
+.universe-heading h2 em{color:#d9aa64;font-style:normal}
+.universe-heading>a{display:inline-flex;align-items:center;gap:14px;padding:11px 14px;border:1px solid #71604a;color:#eee4d3;font-size:9px;font-weight:600;letter-spacing:.11em;white-space:nowrap;transition:background .2s,border-color .2s}
+.universe-heading>a:hover{background:#d76d2e;border-color:#d76d2e;color:white}
+.universe-heading>a span{color:#e7914f;font-size:15px}
+.universe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.universe-card{position:relative;isolation:isolate;display:flex;min-height:230px;align-items:end;overflow:hidden;padding:20px;background:#222329;border:1px solid #35353a;color:#fff;transition:border-color .25s,transform .25s,box-shadow .25s}
+.universe-card:hover{transform:translateY(-3px);border-color:#c18a4e;box-shadow:0 12px 28px #0007}
+.universe-image{z-index:-2;object-fit:contain!important;object-position:76% center!important;padding:12px 4px 10px 35%!important;transition:transform .45s,filter .3s;filter:drop-shadow(0 12px 17px #0008)}
+.universe-card-2 .universe-image,.universe-card-3 .universe-image{object-fit:cover!important;object-position:center!important;padding:0!important;opacity:.72;mask-image:linear-gradient(90deg,transparent 0%,#000 40%)}
+.universe-card-4 .universe-image,.universe-card-5 .universe-image,.universe-card-6 .universe-image{padding:6px 0 0 36%!important}
+.universe-card:hover .universe-image{transform:scale(1.045);filter:drop-shadow(0 12px 22px #e1863b55)}
+.universe-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#17181cf5 0%,#17181cdb 36%,#17181c26 75%),linear-gradient(0deg,#111216a8,transparent 60%)}
+.universe-copy{position:relative;max-width:66%;pointer-events:none}
+.universe-copy small{display:inline-block;margin-bottom:12px;color:#d5aa70;font-size:8px;font-weight:600;letter-spacing:.17em}
+.universe-copy h3{margin:0;color:#fff;font-size:clamp(19px,2vw,27px);font-weight:650;letter-spacing:-.035em;line-height:1.05}
+.universe-copy p{margin:8px 0 0;color:#c6c4c0;font-size:11px}
+.universe-arrow{position:absolute;right:16px;bottom:16px;display:grid;width:30px;height:30px;place-items:center;border:1px solid #ffffff40;border-radius:50%;color:#e9b16d;font-size:15px;transition:background .2s,color .2s}
+.universe-card:hover .universe-arrow{background:#dd7737;border-color:#dd7737;color:white}
+@media(max-width:767px){.reference-home .universe-section{margin-top:32px;padding:20px 15px}.universe-heading{align-items:start;flex-direction:column;gap:15px;margin-bottom:16px}.universe-heading>a{padding:9px 11px}.universe-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.universe-card{min-height:178px;padding:13px}.universe-copy{max-width:83%}.universe-copy small{font-size:6px;letter-spacing:.11em;margin-bottom:8px}.universe-copy h3{font-size:18px}.universe-copy p{font-size:9px}.universe-image{padding-left:23%!important}.universe-card-2 .universe-image,.universe-card-3 .universe-image{padding:0!important}.universe-card-4 .universe-image,.universe-card-5 .universe-image,.universe-card-6 .universe-image{padding-left:25%!important}.universe-arrow{right:9px;bottom:9px;width:25px;height:25px;font-size:12px}}
+/* Full-width dark canvas and softly rounded, fluid universe cards. */
+.reference-home .universe-section{
+  box-sizing:border-box;
+  width:100vw;
+  margin-left:calc((100% - 100vw)/2);
+  margin-top:50px;
+  padding:clamp(38px,5vw,64px) clamp(18px,calc((100vw - 1180px)/2),100px);
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:radial-gradient(ellipse at 88% 8%,#34271b 0,transparent 32%),linear-gradient(135deg,#101115 0%,#17181d 56%,#0d0e12 100%);
+}
+.universe-card{
+  border-radius:8px;
+  transition:transform .48s cubic-bezier(.2,.75,.25,1),border-color .48s ease,box-shadow .48s ease,background-color .48s ease;
+}
+.universe-card:hover{
+  transform:translateY(-5px);
+  border-color:#bd8e59;
+  box-shadow:0 18px 36px #0008,0 0 0 1px #c58a4c24;
+}
+.universe-image{transition:transform .7s cubic-bezier(.2,.75,.25,1),filter .5s ease}
+.universe-card:hover .universe-image{transform:scale(1.055)}
+.universe-arrow{transition:transform .4s cubic-bezier(.2,.75,.25,1),background .35s ease,border-color .35s ease,color .35s ease}
+.universe-card:hover .universe-arrow{transform:rotate(45deg);background:#dd7737;border-color:#dd7737;color:white}
+@media(max-width:767px){
+  .reference-home .universe-section{margin-top:32px;padding:34px 16px}
+  .universe-card{border-radius:7px}
+  .universe-card:hover{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .universe-card,.universe-image,.universe-arrow{transition:none!important}
+  .universe-card:hover,.universe-card:hover .universe-image,.universe-card:hover .universe-arrow{transform:none!important}
+}
+/* Match the rounded frame of the Hero showcase. */
+.reference-home .universe-section{border:1px solid #292522;border-radius:34px;box-shadow:0 24px 60px #090a0d22}
+.universe-card{border-radius:20px}
+@media(max-width:767px){
+  .reference-home .universe-section{border-radius:23px}
+  .universe-card{border-radius:16px}
+}
+/* Extend the charcoal and bronze identity across the full gaming homepage. */
+.reference-home{background:#111216;color:#f5f3ef;padding-top:1px}
+.reference-home .reference-section-title{color:#f5f3ef}
+.reference-home .reference-section-title>span,.reference-home .reference-more,.reference-home .reference-advice-grid span,.reference-home .reference-guides>a>span{color:#d7a866}
+.reference-home .reference-section-bar nav{color:#bbb8b0}
+.reference-home .reference-section-bar nav a{border-radius:999px;transition:background-color .3s ease,color .3s ease}
+.reference-home .reference-section-bar nav .selected{background:#bd7b3d;color:#fff}
+.reference-home .reference-section-bar nav a:hover{color:#f0ba78}
+.reference-home .reference-duo,.reference-home .reference-trio,.reference-home .reference-wide{overflow:visible}
+.reference-home .reference-promo{border:1px solid #3b3936;border-radius:20px;transition:transform .5s cubic-bezier(.2,.75,.25,1),border-color .4s ease,box-shadow .4s ease}
+.reference-home .reference-promo:hover{transform:translateY(-4px);border-color:#a97945;box-shadow:0 18px 35px #0007}
+.reference-home .reference-promo>img{border-radius:inherit;transition:transform .75s cubic-bezier(.2,.75,.25,1)}
+.reference-home .reference-promo .reference-white-button{border-radius:999px;transition:background .3s ease,color .3s ease}
+.reference-home .reference-brands{border-color:#383735;color:#e2ded7}
+.reference-home .reference-brands .brand-xbox{color:#d9a96d}
+.reference-home .reference-brands .brand-nintendo{border-color:#d9a96d;color:#e8c18d}
+.reference-home .reference-special{border-top:1px solid #302b25;border-bottom:1px solid #302b25;background:radial-gradient(ellipse at 90% 12%,#422c1d 0%,transparent 35%),linear-gradient(120deg,#101115 28%,#19191c 72%,#241a14)}
+.reference-home .reference-special h2 span{color:#d9a96d}
+.reference-home .reference-special .reference-white-button{border-radius:999px}
+.reference-home .reference-services{border-color:#393735}
+.reference-home .reference-services>div{min-height:76px;padding:14px;border:1px solid #373633;border-radius:16px;background:#191a1e;transition:transform .4s ease,border-color .4s ease,background .4s ease}
+.reference-home .reference-services>div:hover{transform:translateY(-3px);border-color:#987247;background:#1f1d1a}
+.reference-home .reference-services>div>span{color:#d9a96d}
+.reference-home .reference-services strong{color:#f0eee9}
+.reference-home .reference-services p{color:#a9a69f}
+.reference-home .reference-advice{border:1px solid #383530;border-radius:24px;background:linear-gradient(135deg,#191a1e,#141518);padding:34px 28px}
+.reference-home .reference-advice-grid>a{border:1px solid #373633;border-radius:17px;background:#202126;color:#f5f3ef;transition:transform .45s cubic-bezier(.2,.75,.25,1),border-color .4s ease,box-shadow .4s ease}
+.reference-home .reference-advice-grid>a:hover{transform:translateY(-4px);border-color:#a97945;box-shadow:0 14px 26px #0005}
+.reference-home .reference-advice-grid h3,.reference-home .reference-guides h3{color:#f4f1ec}
+.reference-home .reference-advice-grid p,.reference-home .reference-guides p{color:#b8b5ae}
+.reference-home .reference-guides>a{padding:12px;border:1px solid #343430;border-radius:19px;background:#191a1e;transition:transform .45s cubic-bezier(.2,.75,.25,1),border-color .4s ease,box-shadow .4s ease}
+.reference-home .reference-guides>a:hover{transform:translateY(-4px);border-color:#a97945;box-shadow:0 14px 28px #0006}
+.reference-home .reference-guide-image{border-radius:12px;background:#25262a}
+.reference-home .reference-guides small{color:#d1a66d}
+.reference-home .reference-community h2{color:#f4f1ec}
+.reference-home .reference-community a{overflow:hidden;border:1px solid #393735;border-radius:12px;background:#1a1b20}
+.reference-home .reference-community img{transition:transform .7s cubic-bezier(.2,.75,.25,1),filter .5s ease}
+.reference-home .reference-community a:hover img{transform:scale(1.07);filter:brightness(1.12)}
+.reference-home .reference-section-bar nav .selected{background:#bd7b3d}
+.reference-home .game-card.botanical-card{border:1px solid transparent;border-radius:0;background:#191a1e;box-shadow:none;color:#f5f3ef;transition:transform .45s cubic-bezier(.2,.75,.25,1),border-color .4s ease,box-shadow .4s ease}
+.reference-home .game-card.botanical-card:hover{transform:translateY(-4px);border-color:transparent;box-shadow:0 16px 30px #0006}
+.reference-home .retail-photo{border-radius:0;background:#222328}
+.reference-home .game-card.botanical-card>.retail-info{border-radius:0;background:#191a1e}
+.reference-home .retail-title h3,.reference-home .retail-facts dd,.reference-home .retail-price-row>p{color:#f0eee9}
+.reference-home .game-card.botanical-card .retail-brand,.reference-home .retail-facts dt{color:#b6a58c}
+.reference-home .retail-price-row{border-color:#3b3936}
+.reference-home .retail-labels span{border-color:#514437;background:#29241e;color:#dfc398}
+.reference-home .retail-labels span:nth-child(n+2){border-color:#3e3d39;background:#232428;color:#c7c2b8}
+.reference-home .retail-add{border-color:#b8783e;background:#b8783e;color:#fff;border-radius:0;transition:transform .3s ease,background .3s ease,border-color .3s ease}
+.reference-home .retail-add:hover{transform:translateY(-1px);border-color:#d18a4a;background:#d18a4a}
+.reference-home .retail-cart-link{color:#e2b579}
+@media(max-width:767px){
+  .reference-home .reference-advice{padding:24px 16px;border-radius:18px}
+  .reference-home .reference-services>div{border-radius:12px;padding:10px}
+  .reference-home .reference-guides>a{padding:9px;border-radius:15px}
+  .reference-home .game-card.botanical-card{border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .reference-home .reference-promo,.reference-home .reference-promo>img,.reference-home .reference-services>div,.reference-home .reference-advice-grid>a,.reference-home .reference-guides>a,.reference-home .reference-community img,.reference-home .game-card.botanical-card,.reference-home .retail-add{transition:none!important}
+  .reference-home .reference-promo:hover,.reference-home .reference-services>div:hover,.reference-home .reference-advice-grid>a:hover,.reference-home .reference-guides>a:hover,.reference-home .reference-community a:hover img,.reference-home .game-card.botanical-card:hover,.reference-home .retail-add:hover{transform:none!important}
+}
+
+/* --- Category section: product-card grid per mockup (3 cards / row + tall promo + sale banner). --- */
+.universe-v2-title{margin:0 0 16px;color:#f8f5ef;font-size:15px;font-weight:700;letter-spacing:.01em}
+.universe-v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1fr);gap:12px}
+.cat-card{position:relative;display:block;aspect-ratio:1.16;overflow:hidden;background:#202126;border:1px solid #32333a;transition:border-color .3s ease,transform .35s ease,box-shadow .35s ease}
+.cat-card:hover{border-color:#c18a4e;transform:translateY(-3px);box-shadow:0 12px 26px #0006}
+.cat-card-image{object-fit:contain!important;padding:16% 14% 20%!important;filter:drop-shadow(0 10px 14px #0009);transition:transform .5s cubic-bezier(.2,.75,.25,1),filter .4s ease}
+.cat-card:hover .cat-card-image{transform:scale(1.06);filter:drop-shadow(0 10px 18px #e1863b55)}
+.cat-card-label{position:absolute;z-index:1;left:13px;bottom:11px;color:#eae6e0;font-size:10px;font-weight:600;letter-spacing:.02em}
+.cat-promo{position:relative;display:block;grid-column:4;grid-row:1/3;overflow:hidden;border:1px solid #32333a;background:#111216;transition:border-color .3s ease}
+.cat-promo:hover{border-color:#c18a4e}
+.cat-promo-shade{position:absolute;inset:0;background:linear-gradient(0deg,#0b0c11ee 0%,#0b0c1140 42%,transparent 68%)}
+.cat-promo-title{position:absolute;z-index:1;left:16px;right:12px;bottom:16px;color:#fff;font-size:clamp(17px,1.6vw,22px);font-weight:750;letter-spacing:-.02em;line-height:1.08;transition:color .3s ease}
+.cat-promo:hover .cat-promo-title{color:#f0ba78}
+.sale-banner{position:relative;display:flex;align-items:center;gap:clamp(16px,3vw,30px);margin-top:12px;min-height:132px;padding:20px clamp(18px,3vw,28px);overflow:hidden;border-radius:5px;background:#160d26;color:#fff}
+.sale-blob{position:absolute;left:-30px;top:50%;width:min(46%,340px);height:170%;translate:0 -50%;background:radial-gradient(closest-side,#7b3ff2 0%,#5a25d0 62%,transparent 100%);filter:blur(3px)}
+.sale-dots{position:absolute;right:26%;top:12%;width:130px;height:76%;background:radial-gradient(circle 7px at 20% 18%,#f17832 0 6px,transparent 7px),radial-gradient(circle 5px at 78% 10%,#f17832 0 4px,transparent 5px),radial-gradient(circle 9px at 92% 46%,#7b3ff2 0 8px,transparent 9px),radial-gradient(circle 5px at 10% 72%,#f17832 0 4px,transparent 5px),radial-gradient(circle 7px at 70% 88%,#a855f7 0 6px,transparent 7px);opacity:.9}
+.sale-word{position:relative;z-index:1;font-family:var(--font-montserrat),ui-sans-serif,sans-serif;font-size:clamp(32px,4.6vw,56px);font-weight:900;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 4px 18px #0006}
+.sale-text{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;max-width:220px;color:#ded5ee;font-size:11px;line-height:1.45}
+.sale-text strong{color:#fff;font-size:13px;letter-spacing:.02em}
+.sale-photo{position:relative;z-index:1;width:clamp(140px,18vw,220px);height:clamp(90px,10vw,124px);margin-left:auto;object-fit:cover;border-radius:5px;border:1px solid #ffffff22}
+@media(max-width:1000px){
+  .universe-v2-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cat-promo{grid-column:1/-1;grid-row:auto;min-height:190px}
+  .sale-dots{display:none}
+}
+@media(max-width:640px){
+  .universe-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .cat-card{aspect-ratio:1.05}
+  .cat-card-label{left:10px;bottom:8px;font-size:9px}
+  .sale-banner{flex-wrap:wrap;gap:14px;padding:18px 16px}
+  .sale-text{max-width:none}
+  .sale-photo{width:100%;height:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cat-card,.cat-card-image,.cat-promo-title{transition:none!important}
+  .cat-card:hover,.cat-card:hover .cat-card-image{transform:none!important}
+}
+
+/* --- Dark identity across every page (same values as the homepage overrides). --- */
+.game-card{background:#191a1e;color:#f5f3ef;border-color:transparent}
+.game-card:hover{box-shadow:0 10px 26px #0006}
+.game-card-photo{background:#1f2025}
+.shop-condition{color:#c7c2b8;background:#232428}
+.shop-format{color:#9c9992}
+.game-card .shop-add{background:#202126;border:1px solid #3a3b40;color:#fff}
+.game-card .shop-add:hover{background:#b8783e;border-color:#b8783e}
+.retail-card.botanical-card{background:#191a1e;border-color:transparent;box-shadow:none;color:#f5f3ef}
+.retail-card.botanical-card:hover{box-shadow:0 5px 18px #0007}
+.retail-photo{background:#1f2025}
+.game-card.botanical-card>.retail-info{background:#191a1e}
+.retail-labels span{border-color:#514437;background:#29241e;color:#dfc398}
+.retail-labels span:nth-child(n+2){border-color:#3e3d39;background:#232428;color:#c7c2b8}
+.retail-title h3{color:#f0eee9}
+.game-card.botanical-card .retail-brand{color:#b6a58c}
+.retail-facts>div+div{border-left-color:#343430}
+.retail-facts dt{color:#d1a66d}
+.retail-facts dd{color:#e8e4de}
+.retail-price-row{border-top-color:#343430}
+.retail-price-row>p{color:#f0eee9}
+.retail-rating small{color:#a5a29a}
+.rating-empty{color:#4a4b50}
+.retail-add{border-color:#b8783e;background:#b8783e;color:#fff}
+.retail-add:hover{background:#d18a4a;border-color:#d18a4a}
+.retail-cart-link{color:#e2b579}
+.reference-advice{background:transparent;border:1px solid #383530;border-radius:24px}
+.reference-advice-grid>a{background:#202126;border:1px solid #373633;border-radius:17px;color:#f5f3ef}
+.reference-advice-grid h3,.reference-guides h3{color:#f4f1ec}
+.reference-advice-grid p,.reference-guides p{color:#b8b5ae}
+.reference-guides>a{padding:12px;border:1px solid #343430;border-radius:19px;background:#191a1e}
+.reference-guide-image{background:#1f2025;border-radius:12px}
+.reference-guides small{color:#d1a66d}
+.reference-brands{border-color:#383735;color:#e2ded7}
+.reference-brands .brand-xbox{color:#d9a96d}
+.reference-brands .brand-nintendo{border-color:#d9a96d;color:#e8c18d}
+.reference-community a{border:1px solid #393735;border-radius:12px;background:#1a1b20}
+.reference-white-button:hover{background:#e8e2d8}
+.game-card>div>p.flex{background:#3a2f22;color:#e8c18d}
+.game-card>div>p.flex:has(.bg-gray-400){background:#232428;color:#c7c2b8}
+
+/* --- Trust strip: payment methods + partner portals above the footer (light band, per mockup). --- */
+.trust-strip{border-top:1px solid #e4e4e6;background:#ffffff;padding:34px 0 30px}
+.trust-row{display:flex;align-items:start;gap:28px;padding:16px 0;border-bottom:1px solid #e7e7e9}
+.trust-row:last-child{border-bottom:0}
+.trust-row h2{flex:0 0 130px;margin:8px 0 0;color:#1c1e22;font-size:15px;font-weight:600;letter-spacing:.01em}
+.trust-row ul{display:flex;flex:1;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin:0;padding:0;list-style:none}
+.trust-tile{display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:44px;padding:0 16px;border:1px solid #e8e8ea;border-radius:9px;background:#fff;color:#1c1e22;font-family:var(--font-poppins),sans-serif;font-size:12px;font-weight:700;letter-spacing:.02em;box-shadow:0 1px 3px #0000000d}
+.pay-vorkasse{color:#8b8f94;font-size:10px;letter-spacing:.08em}
+.pay-paypal{font-style:italic}
+.pay-paypal .trust-part-1{color:#003087}
+.pay-paypal .trust-part-2{color:#009cde}
+.pay-apple{color:#111;font-size:17px;font-weight:600}
+.pay-klarna{background:#ffb3c7;color:#111}
+.pay-mastercard{gap:0;font-size:0}
+.mc{display:inline-block;width:24px;height:24px;border-radius:50%}
+.mc-red{background:#eb001b}
+.mc-yellow{background:#f79e1b;margin-left:-9px;mix-blend-mode:multiply}
+.pay-visa{color:#1a1f71;font-size:17px;font-style:italic;letter-spacing:.01em}
+.pay-amex{background:#2e77bc;color:#fff;font-size:10px;letter-spacing:.14em}
+.pay-amazon .trust-part-1{color:#232f3e}
+.pay-amazon .trust-part-2{color:#ff9900}
+.pay-rechnung{color:#8b8f94;font-size:9px;letter-spacing:.1em}
+.pt-idealo{color:#e2001a;font-weight:800}
+.pt-geizhals{color:#0a5cab;font-weight:800}
+.pt-billiger{color:#f08200;font-weight:800}
+.pt-preis{background:#1d3d8f;color:#fff;font-weight:600}
+.pt-testiger{background:#111;color:#fff;border-radius:50%;width:52px;min-width:52px;padding:0;font-size:7px;letter-spacing:0;text-align:center}
+.pt-preis-tv{border:2px solid #111;color:#111;letter-spacing:.14em}
+.pt-computer{color:#c00;font-size:10px;font-weight:800}
+@media(max-width:767px){.trust-strip{padding:24px 0 20px}.trust-row{flex-direction:column;gap:12px;padding:12px 0}.trust-row h2{flex:none}.trust-row ul{justify-content:flex-start;gap:10px}.trust-tile{min-width:0;height:38px;padding:0 12px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.trust-tile{transition:none}}
+
+/* --- Partner & manufacturer strip on the product page (light band, per mockup). --- */
+.partner-strip{background:#fff;border-top:1px solid #e4e4e6;padding:26px 0 30px;color:#1c1e22}
+.partner-heading{margin:0 0 14px;color:#5a5e63;font-size:13px}
+.partner-card{padding:26px 30px;border:1px solid #e8e8ea;border-radius:10px;background:#fff;box-shadow:0 1px 3px #0000000d}
+.partner-card ul{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:26px 34px;margin:0;padding:6px 0;list-style:none}
+.partner-card ul+ul{border-top:1px solid #eeeef0}
+.brand-logo{font-family:var(--font-poppins),sans-serif;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.bd-hp{display:inline-grid;place-items:center;width:40px;height:40px;border:3px solid #0096d6;border-radius:50%;color:#0096d6;font-size:15px;font-style:italic}
+.bd-koorui{color:#f26d6d;font-size:21px;letter-spacing:.14em}
+.bd-samsung{color:#1428a0;font-size:17px;letter-spacing:.02em}
+.bd-acer{color:#83b81a;font-size:22px;font-weight:700;text-transform:lowercase}
+.bd-msi{color:#e02020;font-size:20px;font-style:italic;text-transform:lowercase}
+.bd-gigabyte{color:#16171a;font-size:18px;letter-spacing:.01em}
+.bd-asus{color:#00539b;font-size:18px;letter-spacing:.16em}
+.bd-amd{color:#16171a;font-size:17px;letter-spacing:.06em}
+.bd-intel{color:#0068b5;font-size:21px;font-weight:700;text-transform:lowercase}
+.bd-gmaster{color:#16171a;font-size:14px;font-style:italic;letter-spacing:.08em}
+.bd-benq{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:28px;padding:0 12px;background:#5a2d82;border-radius:14px;color:#fff;font-size:14px}
+.bd-bequiet{color:#e85319;font-size:16px}
+.bd-bequiet::first-letter{color:#7a7a7a}
+.bd-thrustmaster{color:#d22730;font-size:13px;letter-spacing:.12em}
+.brand-more{display:inline-flex;flex-direction:column;align-items:center;gap:4px;color:#5a5e63;font-size:10px}
+.brand-more-plus{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#7a7e83;color:#fff;font-size:16px}
+@media(max-width:767px){.partner-strip{padding:20px 0 24px}.partner-card{padding:16px 14px}.partner-card ul{justify-content:flex-start;gap:16px 22px}}

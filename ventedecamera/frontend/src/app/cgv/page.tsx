@@ -6,92 +6,122 @@ import { pageMetadata } from "@/lib/seo";
 import { currencyName, pending, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Conditions générales de vente",
-  description: "Conditions générales de vente applicables aux commandes passées sur le site Numérique Photo.",
+  title: "Allgemeine Geschäftsbedingungen",
+  description: "Allgemeine Geschäftsbedingungen für Bestellungen auf der Website PLAYER ONE.",
   path: "/cgv",
 });
 
 export default async function CgvPage() {
   const settings = await getSiteSettings();
-  const seller = pending(settings.legalName, "raison sociale");
+  const seller = pending(settings.legalName, "Firmenname");
 
   return (
     <LegalPage
-      eyebrow="Informations légales"
-      title="Conditions générales de vente."
-      updated="septembre 2026"
+      eyebrow="Rechtliche Hinweise"
+      title="Allgemeine Geschäftsbedingungen."
+      updated="5. Dezember 2026"
       sections={[
         {
           id: "champ",
-          title: "Champ d'application",
+          title: "Geltungsbereich und Vertragspartner",
           content: (
             <p>
-              Les présentes conditions générales de vente s&apos;appliquent à toutes les commandes passées sur le site{" "}
-              {site.domain}, exploité par {seller}. En validant une commande, le client déclare les avoir lues et
-              acceptées.
+              Diese allgemeinen Geschäftsbedingungen gelten für alle Bestellungen von neuen und generalüberholten
+              Spielkonsolen, Spielen und Zubehör, die auf der Website {site.name}, betrieben von {seller}
+              {settings.street || settings.city ? (
+                <>
+                  , {settings.street ? `${settings.street}, ` : ""}
+                  {[settings.postalCode, settings.city].filter(Boolean).join(" ")}
+                  {settings.country ? `, ${settings.country}` : ""}
+                </>
+              ) : null}
+              , angeboten werden. Mit dem Abschicken einer Bestellung erklärt der Kunde, diese gelesen und akzeptiert
+              zu haben. Vertragssprache ist Deutsch.
             </p>
           ),
         },
+        {id:"produits",title:"Konsolen, Zustand und Lieferumfang",content:<p>Plattform, Modell, Zustand und enthaltene Zubehörteile sind auf der jeweiligen Produktseite angegeben. Ein generalüberholter Artikel kann Gebrauchsspuren aufweisen, die in dessen Angebot beschrieben sind. Spiele, Abonnements, Onlinedienste und Zubehör, die auf einem Bild sichtbar sind, sind nur enthalten, wenn die Produktseite dies ausdrücklich angibt. Die Kompatibilität von Spielen und Diensten hängt vom angegebenen Modell und der Region ab.</p>},
         {
           id: "contrat",
-          title: "Conclusion du contrat",
+          title: "Zustandekommen des Vertrags",
           content: (
             <p>
-              En validant sa commande, le client fait une offre ferme d&apos;achat des produits sélectionnés. Le contrat
-              de vente est conclu à la réception de son paiement par virement bancaire. Un e-mail de confirmation
-              récapitulant la commande lui est envoyé dès la validation.
+              Mit dem Abschicken der Bestellung gibt der Kunde ein verbindliches Kaufangebot für die ausgewählten
+              Produkte ab. Der Kaufvertrag kommt mit dem Eingang der Zahlung per Banküberweisung zustande. Eine
+              Bestätigungs-E-Mail mit der Zusammenfassung der Bestellung wird sofort nach deren Abschicken versendet.
             </p>
           ),
         },
         {
           id: "prix",
-          title: "Prix et paiement",
+          title: "Preise und Zahlung",
           content: (
             <p>
-              Les prix sont indiqués en {currencyName(settings.currency)}. Les frais de livraison éventuels sont affichés dans le
-              panier avant la validation de la commande. Le paiement s&apos;effectue exclusivement par virement bancaire,
-              selon les instructions transmises par e-mail après la commande.
+              Die Preise sind in {currencyName(settings.currency)} angegeben und enthalten die gesetzliche
+              Mehrwertsteuer. Allfällige Versandkosten werden im Warenkorb vor dem Abschicken der Bestellung angezeigt.
+              Die Zahlung erfolgt ausschliesslich per Banküberweisung gemäss den nach der Bestellung per E-Mail
+              übermittelten Anweisungen.
             </p>
           ),
         },
         {
           id: "livraison",
-          title: "Livraison",
+          title: "Lieferung",
           content: (
             <p>
-              La commande est expédiée après réception du paiement, dans le délai indiqué sur la fiche produit. Ce
-              délai peut être plus long pour les articles en précommande. Voir la page{" "}
-              <Link href="/livraison">Livraison et paiement</Link>.
+              Die Bestellung wird nach Eingang der Zahlung innerhalb der auf der Produktseite angegebenen Frist
+              versandt. Diese Frist kann bei Vorbestellungen länger sein. Siehe die Seite{" "}
+              <Link href="/livraison">Versand &amp; Zahlung</Link> und den Ablauf deiner Bestellung auf der Seite{" "}
+              <Link href="/lieferablauf">Lieferablauf</Link>.
             </p>
           ),
         },
         {
+          id: "eigentum",
+          title: "Eigentumsvorbehalt",
+          content: <p>Die gelieferte Ware bleibt bis zur vollständigen Bezahlung Eigentum von {seller}.</p>,
+        },
+        {
           id: "retours",
-          title: "Retours et remboursements",
+          title: "Widerrufsrecht, Rückgabe und Erstattung",
           content: (
             <p>
-              Les conditions de retour, d&apos;annulation et de remboursement sont détaillées sur la page{" "}
-              <Link href="/retours">Retours et remboursements</Link>.
+              Das gesetzliche Widerrufsrecht sowie die Bedingungen für Rückgabe, Stornierung und Erstattung sind auf
+              der Seite <Link href="/retours">Rückgabe und Erstattung</Link> im Detail beschrieben.
+            </p>
+          ),
+        },
+        {
+          id: "garantie",
+          title: "Mängel und Kundendienst",
+          content: (
+            <p>
+              Um eine Störung zu melden, genügt eine Nachricht an uns mit der Bestellreferenz und einer Beschreibung
+              des Problems. Die produktspezifischen Garantiebedingungen sind auf der Produktseite oder im Angebot
+              angegeben; die zwingenden gesetzlichen Gewährleistungsrechte bleiben vorbehalten. Eine allfällige
+              Herstellergarantie ist getrennt von der Bearbeitung der Anfrage durch den Verkäufer zu behandeln.
             </p>
           ),
         },
         {
           id: "responsabilite",
-          title: "Responsabilité",
+          title: "Haftung",
           content: (
             <p>
-              {seller} répond des dommages dans les limites prévues par la loi, en particulier en cas de faute grave ou
-              intentionnelle.
+              {seller} haftet für Schäden im gesetzlich vorgesehenen Umfang, insbesondere bei grober Fahrlässigkeit
+              oder Vorsatz. Eine Haftung für einfache Fahrlässigkeit besteht nur bei Verletzung wesentlicher
+              Vertragspflichten.
             </p>
           ),
         },
         {
           id: "droit",
-          title: "Droit applicable et for",
+          title: "Anwendbares Recht und Gerichtsstand",
           content: (
             <p>
-              Les présentes conditions sont soumises au droit suisse. Le for est au siège de {seller}, sous réserve des
-              fors impératifs prévus par la loi.
+              Diese Bedingungen unterliegen deutschem Recht unter Ausschluss des UN-Kaufrechts. Gerichtsstand ist der
+              Sitz von {seller} ({settings.city || "Berlin"}), vorbehaltlich der gesetzlich zwingenden Gerichtsstände,
+              insbesondere der für Verbraucher mit Wohnsitz ausserhalb Deutschlands geltenden Bestimmungen.
             </p>
           ),
         },

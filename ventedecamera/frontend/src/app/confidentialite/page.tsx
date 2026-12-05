@@ -5,8 +5,8 @@ import { pageMetadata } from "@/lib/seo";
 import { pending } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Politique de confidentialité",
-  description: "Comment Numérique Photo collecte et traite vos données personnelles.",
+  title: "Datenschutzerklärung",
+  description: "Wie PLAYER ONE persönliche Daten erhebt und verarbeitet.",
   path: "/confidentialite",
 });
 
@@ -14,100 +14,128 @@ const usesGoogleAds = !!process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 
 export default async function ConfidentialitePage() {
   const company = await getSiteSettings();
-  const controller = pending(company.legalName, "raison sociale");
-  const contact = company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : pending(null, "adresse e-mail");
+  const controller = pending(company.legalName, "Firmenname");
+  const contact = company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : pending(null, "E-Mail-Adresse");
 
   return (
     <LegalPage
-      eyebrow="Informations légales"
-      title="Politique de confidentialité."
-      updated="septembre 2026"
+      eyebrow="Rechtliche Hinweise"
+      title="Datenschutzerklärung."
+      updated="5. Dezember 2026"
       sections={[
         {
           id: "responsable",
-          title: "Responsable du traitement",
+          title: "Verantwortlicher für die Datenbearbeitung",
           content: (
             <p>
-              Le responsable du traitement des données collectées sur ce site est {controller}. Pour toute question
-              relative à la protection des données : {contact}.
+              Verantwortlich für die Bearbeitung der auf dieser Website erhobenen Daten ist {controller}
+              {company.street || company.city ? (
+                <>
+                  , {company.street ? `${company.street}, ` : ""}
+                  {[company.postalCode, company.city].filter(Boolean).join(" ")}
+                  {company.country ? `, ${company.country}` : ""}
+                </>
+              ) : null}
+              . Bei Fragen zum Datenschutz: {contact}.
             </p>
           ),
         },
         {
           id: "donnees",
-          title: "Données collectées",
+          title: "Erhobene Daten",
           content: (
             <ul className="list-disc space-y-2 pl-5">
               <li>
-                <strong>Commande :</strong> nom, adresse e-mail, téléphone (facultatif), adresse de livraison, remarque
-                éventuelle et détail de la commande.
+                <strong>Bestellung:</strong> Name, E-Mail-Adresse, Telefonnummer (fakultativ), Lieferadresse, allfällige
+                Bemerkung und Details der Bestellung.
               </li>
               <li>
-                <strong>Formulaire de contact :</strong> nom, adresse e-mail, sujet et message.
+                <strong>Kontaktformular:</strong> Name, E-Mail-Adresse, Betreff und Nachricht.
               </li>
               <li>
-                <strong>Newsletter :</strong> adresse e-mail.
+                <strong>Newsletter:</strong> E-Mail-Adresse.
+              </li>
+              <li>
+                <strong>Technische Protokolle:</strong> IP-Adresse, Datum und Uhrzeit des Zugriffs sowie Angaben zum
+                verwendeten Browser — ausschliesslich für den sicheren und störungsfreien Betrieb der Website.
               </li>
             </ul>
           ),
         },
         {
           id: "finalites",
-          title: "Finalités",
+          title: "Verarbeitungszwecke und Rechtsgrundlagen",
           content: (
             <p>
-              Ces données servent à traiter votre commande, à vous transmettre les instructions de paiement, à organiser
-              la livraison, à vous tenir informé de l&apos;état de la commande, à répondre à vos messages et, si vous
-              vous y êtes inscrit, à vous envoyer la newsletter. Elles ne sont jamais vendues ni transmises à des tiers
-              à des fins publicitaires.
+              Diese Daten dienen der Abwicklung der Bestellung, dem Versand der Zahlungsanweisungen, der Organisation
+              der Lieferung, der Information über den Bestellstatus, der Beantwortung von Nachrichten und — bei
+              entsprechender Anmeldung — dem Versand des Newsletters. Die Verarbeitung erfolgt auf Grundlage von
+              Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) für Bestellungen und Anfragen, auf Grundlage von Art. 6
+              Abs. 1 lit. a DSGVO (Einwilligung) für den Newsletter sowie auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO
+              (berechtigtes Interesse) für den sicheren Betrieb der Website. Die Daten werden weder verkauft noch zu
+              Werbezwecken an Dritte weitergegeben.
             </p>
           ),
         },
         {
           id: "tiers",
-          title: "Transmission à des tiers",
+          title: "Weitergabe an Dritte",
           content: (
             <p>
-              Les données ne sont transmises à des tiers que dans la mesure nécessaire à l&apos;exécution du contrat,
-              par exemple au transporteur chargé de la livraison. Certaines images d&apos;illustration du site sont
-              servies par Unsplash (images.unsplash.com), qui reçoit à cette occasion l&apos;adresse IP du visiteur.
+              Daten werden nur im für die Vertragserfüllung notwendigen Umfang an Dritte weitergegeben, zum Beispiel an
+              Hosting- oder E-Mail-Anbieter oder an das für die Lieferung zuständige Transportunternehmen. Die Bilder
+              werden von der Website oder deren Katalogserver ausgeliefert.
+            </p>
+          ),
+        },
+        {
+          id: "paiement",
+          title: "Zahlung",
+          content: (
+            <p>
+              Die Zahlung erfolgt per Banküberweisung direkt auf unser Konto. Zahlungsdaten wie IBAN oder Zahlungsreferenz
+              werden ausschliesslich zur Zuordnung der Zahlung zu deiner Bestellung verwendet; wir haben keinen Zugriff auf
+              deine Kontodaten.
             </p>
           ),
         },
         {
           id: "conservation",
-          title: "Durée de conservation",
+          title: "Speicherdauer",
           content: (
             <p>
-              Les données sont conservées aussi longtemps que nécessaire au traitement de la commande et au respect
-              des obligations légales de conservation. Vous pouvez vous désinscrire de la newsletter à tout moment sur
-              simple demande.
-            </p>
-          ),
-        },
-        {
-          id: "droits",
-          title: "Vos droits",
-          content: (
-            <p>
-              Vous pouvez à tout moment demander l&apos;accès à vos données, leur rectification ou leur effacement, ou
-              la limitation de leur traitement, en écrivant à {contact}.
+              Daten werden so lange aufbewahrt, als dies für die Bearbeitung der Bestellung und die Einhaltung
+              der gesetzlichen Aufbewahrungspflichten erforderlich ist. Die Abmeldung vom Newsletter ist jederzeit auf
+              einfache Anfrage möglich.
             </p>
           ),
         },
         {
           id: "cookies",
-          title: "Cookies et stockage local",
+          title: "Cookies und lokaler Speicher",
           content: usesGoogleAds ? (
             <p>
-              Le contenu de votre panier est enregistré dans le stockage local de votre navigateur. Le site utilise
-              également Google Ads (Google LLC) afin de mesurer l&apos;efficacité de ses annonces ; ce service peut
-              déposer des cookies et traiter des données de navigation.
+              Der Inhalt des Warenkorbs wird im lokalen Speicher des Browsers gespeichert. Die Website nutzt
+              zudem Google Ads (Google LLC), um die Wirksamkeit ihrer Werbeanzeigen zu messen; dieser Dienst kann
+              Cookies setzen und Navigationsdaten verarbeiten.
             </p>
           ) : (
             <p>
-              Le contenu de votre panier est enregistré dans le stockage local de votre navigateur, uniquement pour
-              le conserver entre deux visites. Aucun cookie publicitaire ni de suivi n&apos;est utilisé.
+              Der Inhalt des Warenkorbs wird im lokalen Speicher des Browsers gespeichert, ausschliesslich um ihn
+              zwischen zwei Besuchen zu erhalten. Es werden keine Werbe- oder Tracking-Cookies verwendet.
+            </p>
+          ),
+        },
+        {
+          id: "droits",
+          title: "Rechte der betroffenen Person",
+          content: (
+            <p>
+              Du hast das Recht auf Auskunft über die gespeicherten Daten sowie auf Berichtigung, Löschung,
+              Einschränkung der Bearbeitung, Datenübertragbarkeit und Widerspruch gegen eine auf berechtigtem
+              Interesse beruhende Bearbeitung. Richte deine Anfrage einfach an {contact}. Darüber hinaus hast du das
+              Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren — für uns ist der Berliner Beauftragte
+              für Datenschutz und Informationsfreiheit zuständig.
             </p>
           ),
         },

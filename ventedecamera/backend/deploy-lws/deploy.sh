@@ -9,8 +9,8 @@
 set -u
 cd "$(dirname "$0")" || exit 1
 APP_DIR="$(pwd)"
-API_URL="https://api.numeriquephoto.ch"
-BACKUP_DIR="$HOME/sauvegardes-numeriquephoto"
+API_URL="https://api.konsolenhaus.de"
+BACKUP_DIR="$HOME/sauvegardes-konsolenhaus"
 STAMP="$(date +%Y-%m-%d_%H%M%S)"
 PROBLEMS=0
 

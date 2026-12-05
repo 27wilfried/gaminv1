@@ -1,0 +1,58 @@
+[
+  {
+    "file": "controller.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Xbox-360-Controller-Black.png",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Xbox-360-Controller-Black.png/960px-Xbox-360-Controller-Black.png",
+    "license": "Public domain",
+    "licenseUrl": null,
+    "author": "Evan-Amos"
+  },
+  {
+    "file": "headset.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Headset_Sem_Fio_Avell_Fusion.png",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Headset_Sem_Fio_Avell_Fusion.png/960px-Headset_Sem_Fio_Avell_Fusion.png",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "author": "Marketing Avell"
+  },
+  {
+    "file": "vr.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Oculus-Rift-CV1-Headset-Front_with_transparent_background.png",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Oculus-Rift-CV1-Headset-Front_with_transparent_background.png/960px-Oculus-Rift-CV1-Headset-Front_with_transparent_background.png",
+    "license": "Public domain",
+    "licenseUrl": null,
+    "author": "Evan-Amos"
+  },
+  {
+    "file": "mouse.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Logitech-g502_(13971828117).jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Logitech-g502_%2813971828117%29.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Sinchen.Lin"
+  },
+  {
+    "file": "keyboard.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Corsair_K60.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Corsair_K60.jpg/960px-Corsair_K60.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "JIP"
+  },
+  {
+    "file": "gpu.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Colorful_iGame_GeForce_RTX_3060_Ultra_W_OC_12G-V-00.02.09.542.png",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Colorful_iGame_GeForce_RTX_3060_Ultra_W_OC_12G-V-00.02.09.542.png/960px-Colorful_iGame_GeForce_RTX_3060_Ultra_W_OC_12G-V-00.02.09.542.png",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "author": "极客湾Geekerwan"
+  },
+  {
+    "file": "playstation.png",
+    "source": "https://commons.wikimedia.org/wiki/File:PlayStation_5_and_DualSense_with_transparent_background.png",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/PlayStation_5_and_DualSense_with_transparent_background.png/960px-PlayStation_5_and_DualSense_with_transparent_background.png",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Soberian (this retouched file)Osh33m (original photograph)"
+  }
+]

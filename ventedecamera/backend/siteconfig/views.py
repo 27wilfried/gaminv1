@@ -1,26 +1,15 @@
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import SiteSettings
+from .serializers import SiteSettingsSerializer
 
 
 class SiteSettingsView(APIView):
-    """Public, read-only shop details and currency — read by every page of the storefront."""
+    """Public read-only settings. Changes remain restricted to Django Admin."""
+    permission_classes = [AllowAny]
+    http_method_names = ["get", "head", "options"]
 
     def get(self, request):
-        s = SiteSettings.load()
-        return Response(
-            {
-                "tagline": s.tagline,
-                "legal_name": s.legal_name,
-                "uid": s.uid,
-                "street": s.street,
-                "postal_code": s.postal_code,
-                "city": s.city,
-                "country": s.country,
-                "email": s.email,
-                "phone": s.phone,
-                "opening_hours": s.opening_hours,
-                "currency": s.currency,
-            }
-        )
+        return Response(SiteSettingsSerializer(SiteSettings.load()).data, headers={"Cache-Control": "no-store"})

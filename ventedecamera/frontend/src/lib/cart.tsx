@@ -1,5 +1,6 @@
 "use client";
 
+import { containerDemo } from "./demo";
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 
 export type CartLine = {
@@ -25,7 +26,7 @@ type CartContextValue = {
   hydrated: boolean;
 };
 
-const STORAGE_KEY = "numerique-photo-cart";
+const STORAGE_KEY = containerDemo ? "player-one-demo-cart" : "numerique-photo-cart";
 const EMPTY: CartLine[] = [];
 
 // --- localStorage-backed store (shared by every component, synced across tabs) ---

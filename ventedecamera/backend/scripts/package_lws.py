@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "deploy"
 ZIP = OUT / "numeriquephoto-backend.zip"
-API_HOST = "api.numeriquephoto.ch"
+API_HOST = "api.konsolenhaus.de"
 WITH_DB = "--sans-base" not in sys.argv
 
 DIRS = ["catalog", "config", "contact", "orders", "payments", "siteconfig", "static", "staticfiles", "media"]

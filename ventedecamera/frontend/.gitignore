@@ -43,3 +43,10 @@ next-env.d.ts
 # LWS deployment package (npm run package:lws)
 /deploy
 /.next-lws/
+
+# Isolated local validation build
+/.next-gaming-check/
+
+# Local browser verification artifacts
+/.playwright-cli/
+/output/playwright/

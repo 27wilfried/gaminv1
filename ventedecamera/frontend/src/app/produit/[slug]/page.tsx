@@ -1,3 +1,5 @@
+import { containerDemo } from "@/lib/demo";
+import PartnerBrands from "@/components/PartnerBrands";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,14 +21,14 @@ export const revalidate = 60;
 const fullName = (p: Product) => [p.brand, p.name].filter(Boolean).join(" ");
 
 function metaDescription(p: Product) {
-  const text = p.description || `${fullName(p)} disponible chez ${site.name}.`;
+  const text = p.description || `${fullName(p)} verfügbar bei ${site.name}.`;
   return text.length > 158 ? `${text.slice(0, 155).trimEnd()}…` : text;
 }
 
 export async function generateMetadata({ params }: PageProps<"/produit/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = await fetchProduct(slug).catch(() => null);
-  if (!product) return { title: "Produit introuvable" };
+  if (!product) return { title: "Produkt nicht gefunden" };
   return pageMetadata({
     title: fullName(product),
     description: metaDescription(product),
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/produit/[slug]">)
   });
 }
 
-const conditionLabels = { new: "Neuf", refurbished: "Reconditionné", used: "Occasion" } as const;
+const conditionLabels = { new: "Neu", refurbished: "Refurbished", used: "Gebraucht" } as const;
 const schemaCondition = {
   new: "https://schema.org/NewCondition",
   refurbished: "https://schema.org/RefurbishedCondition",
@@ -48,19 +50,18 @@ function specRows(p: Product): [string, string][] {
   const s = p.specs;
   const dims = s && s.lengthCm && s.widthCm && s.heightCm ? `${number(s.lengthCm)} × ${number(s.widthCm)} × ${number(s.heightCm)} cm` : "";
   const rows: [string, string][] = [
-    ["Marque", p.brand],
-    ["Type d'appareil", s?.deviceType ?? ""],
-    ["Résolution", s?.resolution ?? ""],
-    ["Taille du capteur", s?.sensorSize ?? ""],
-    ["Connectivité", s?.connectivity ?? ""],
-    ["Couleur", s?.color ?? ""],
-    ["Poids", s?.weightGrams ? `${number(s.weightGrams)} g` : ""],
-    ["Dimensions (L × l × H)", dims],
+    ["Marke", p.brand],
+    ["Konsolentyp", s?.deviceType ?? ""],
+    ["Auflösung", s?.resolution ?? ""],
+    ["Konnektivität", s?.connectivity ?? ""],
+    ["Farbe", s?.color ?? ""],
+    ["Gewicht", s?.weightGrams ? `${number(s.weightGrams)} g` : ""],
+    ["Masse (L × B × H)", dims],
     ["Garantie", s?.warranty ?? ""],
-    ["État", s ? conditionLabels[s.condition] : ""],
+    ["Zustand", s ? conditionLabels[s.condition] : ""],
     ["EAN / GTIN", p.gtin],
-    ["Référence fabricant", p.mpn],
-    ["Référence", p.sku],
+    ["Herstellerreferenz", p.mpn],
+    ["Artikelnummer", p.sku],
   ];
   return rows.filter(([, value]) => value);
 }
@@ -94,9 +95,9 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
   const shippingText =
     threshold !== null && fee !== null
       ? fee === 0
-        ? "Livraison offerte."
-        : `Livraison ${formatPrice(fee, settings.currency)}, offerte dès ${formatPrice(threshold, settings.currency)} d'achat.`
-      : "Frais de livraison calculés dans le panier.";
+        ? "Kostenlose Lieferung."
+        : `Lieferung ${formatPrice(fee, settings.currency)}, kostenlos ab ${formatPrice(threshold, settings.currency)} Einkauf.`
+      : "Versandkosten werden im Warenkorb berechnet.";
 
   const specs = specRows(product);
   const s = product.specs;
@@ -105,9 +106,9 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
 
   const header = (
     <div>
-      <nav aria-label="Fil d'Ariane" className="text-xs font-medium uppercase tracking-[0.12em] text-muted">
+      <nav aria-label="Breadcrumb" className="text-xs font-medium uppercase tracking-[0.12em] text-muted">
         <Link href="/boutique" className="-my-2 inline-block py-2 hover:text-ink">
-          Boutique
+          Shop
         </Link>
         <span className="mx-2" aria-hidden="true">
           /
@@ -116,33 +117,43 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
           {product.category}
         </Link>
       </nav>
-      {product.brand && <p className="eyebrow mt-8 text-muted">{product.brand}</p>}
+           {product.brand && <p className="eyebrow mt-8 text-muted">{product.brand}</p>}
       <h1 className={`display-md ${product.brand ? "mt-3" : "mt-8"}`}>{product.name}</h1>
       {product.description && <p className="mt-5 leading-relaxed text-muted">{product.description}</p>}
+      <a href="#titre-caracteristiques" className="mt-4 inline-block text-sm underline underline-offset-4 hover:text-ink">
+        Garantiebedingungen &amp; Herstellerangaben
+      </a>
+      {(product.sku || product.mpn || product.gtin) && (
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted">
+          {product.sku && <span>Artikelnr.: <span className="font-medium text-ink">{product.sku}</span></span>}
+          {product.mpn && <span>Herstellernr.: <span className="font-medium text-ink">{product.mpn}</span></span>}
+          {product.gtin && <span>EAN/GTIN: <span className="font-medium text-ink">{product.gtin}</span></span>}
+        </p>
+      )}
     </div>
   );
 
-  const footer = (
+  const footer = containerDemo ? <p className="mt-8 rounded-xl bg-cream p-5 text-sm leading-7">Produkt und Preise sind fiktive Demo-Angaben. Echtes Bild zur Illustration, ohne Bezug zu einem verkauften Artikel. Lieferbedingungen gelten erst für ein echtes Angebot. Der Warenkorb kann getestet werden; es werden keine Bestellungen oder Zahlungen übermittelt.</p> : (
     <ul className="mt-10 divide-y divide-line border-y border-line text-sm">
-      <ServiceRow icon={<TruckIcon className="h-5 w-5" />} title="Livraison">
+      <ServiceRow icon={<TruckIcon className="h-5 w-5" />} title="Lieferung">
         {shippingText}{" "}
         <Link href="/livraison" className="underline underline-offset-4 hover:text-ink">
-          En savoir plus
+          Mehr erfahren
         </Link>
       </ServiceRow>
-      <ServiceRow icon={<CheckIcon className="h-5 w-5" />} title="Confirmation immédiate">
-        Récapitulatif PDF de votre commande envoyé par e-mail dès la commande validée.
+      <ServiceRow icon={<CheckIcon className="h-5 w-5" />} title="Sofortige Bestätigung">
+        PDF-Bestellübersicht deiner Bestellung geht sofort nach Abschluss per E-Mail an dich raus.
       </ServiceRow>
-      <ServiceRow icon={<ReturnIcon className="h-5 w-5" />} title="Retours">
+      <ServiceRow icon={<ReturnIcon className="h-5 w-5" />} title="Rückgabe">
         <Link href="/retours" className="underline underline-offset-4 hover:text-ink">
-          Conditions de retour et de remboursement
+          Rückgabe- und Erstattungsbedingungen
         </Link>
       </ServiceRow>
     </ul>
   );
 
   return (
-    <div className="pb-24 md:pb-0">
+    <div>
       <div className="shell pb-20 pt-8 lg:pb-28 lg:pt-12">
         <ProductPurchasePanel product={product} header={header} footer={footer} />
       </div>
@@ -152,9 +163,9 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
           <div className="shell py-20 lg:py-28">
             <SectionHeading
               id="titre-accessoires"
-              eyebrow="Accessoires"
-              title="Accessoires compatibles."
-              link={{ href: "/categorie/accessoires", label: "Tous les accessoires" }}
+              eyebrow="Zubehör"
+              title="Kompatibles Zubehör."
+              link={{ href: "/categorie/accessoires", label: "Alle Zubehör-Artikel" }}
             />
             <div className="mt-10">
               <ProductGrid products={accessories} />
@@ -169,12 +180,12 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
             <div>
               <p className="eyebrow flex items-center gap-3 text-muted">
                 <span className="inline-block h-2 w-2 bg-accent" aria-hidden="true" />
-                Description
+                Beschreibung
               </p>
               <h2 id="titre-description" className="display-md mt-4">
-                En détail.
+                Im Detail.
               </h2>
-              <div className="mt-8 space-y-5 text-[17px] leading-relaxed text-[#333]">
+              <div className="mt-8 space-y-5 text-[17px] leading-relaxed text-[#c9c6c0]">
                 {paragraphs.map((paragraph, i) => (
                   <p key={i}>{paragraph}</p>
                 ))}
@@ -182,7 +193,7 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
             </div>
             {highlights.length > 0 && (
               <div className="lg:pt-16">
-                <h3 className="field-label">Points clés</h3>
+                <h3 className="field-label">Highlights</h3>
                 <ul className="mt-4 border-t border-line">
                   {highlights.map((point) => (
                     <li key={point} className="flex items-start gap-4 border-b border-line py-4">
@@ -203,10 +214,10 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
             <div>
               <p className="eyebrow flex items-center gap-3 text-muted">
                 <span className="inline-block h-2 w-2 bg-accent" aria-hidden="true" />
-                Fiche technique
+                Technische Daten
               </p>
               <h2 id="titre-caracteristiques" className="display-md mt-4">
-                Caractéristiques.
+                Details.
               </h2>
             </div>
             <dl className="grid border-t border-line sm:grid-cols-2 sm:gap-x-12">
@@ -221,17 +232,17 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
         </section>
       )}
 
-      {product.faq && product.faq.length > 0 && (
+      {!containerDemo && product.faq && product.faq.length > 0 && (
         <section aria-labelledby="titre-faq" className="bg-cream">
           <div className="shell grid gap-10 py-20 lg:grid-cols-[1fr_2fr] lg:gap-24 lg:py-28">
             <div>
               <h2 id="titre-faq" className="display-md">
-                Questions fréquentes.
+                Häufige Fragen.
               </h2>
               <p className="mt-4 text-muted">
-                Une autre question ?{" "}
+                Noch eine Frage?{" "}
                 <Link href="/contact" className="text-ink underline underline-offset-4">
-                  Écrivez-nous
+                  Schreib uns
                 </Link>
                 .
               </p>
@@ -241,17 +252,17 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
         </section>
       )}
 
-      <ProductReviews />
+      {!containerDemo && <ProductReviews />}
 
       {(similar.length > 0 || complementary.length > 0) && (
-        <section aria-label="Produits associés" className="border-t border-line">
+        <section aria-label="Verwandte Produkte" className="border-t border-line">
           <div className="shell space-y-20 py-20 lg:space-y-28 lg:py-28">
             {similar.length > 0 && (
               <div>
                 <SectionHeading
                   eyebrow={product.category}
-                  title="Dans la même catégorie."
-                  link={{ href: `/categorie/${product.categorySlug}`, label: `Voir ${product.category.toLowerCase()}` }}
+                  title="Aus der gleichen Kategorie."
+                  link={{ href: `/categorie/${product.categorySlug}`, label: `${product.category} ansehen` }}
                 />
                 <div className="mt-10">
                   <ProductGrid products={similar} />
@@ -260,7 +271,7 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
             )}
             {complementary.length > 0 && (
               <div>
-                <SectionHeading eyebrow="Pour aller plus loin" title="Complétez votre équipement." />
+                <SectionHeading eyebrow="Noch mehr entdecken" title="Vervollständige dein Setup." />
                 <div className="mt-10">
                   <ProductGrid products={complementary} />
                 </div>
@@ -269,6 +280,8 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
           </div>
         </section>
       )}
+
+      <PartnerBrands />
 
       <JsonLd
         data={[
@@ -296,13 +309,32 @@ export default async function ProductPage({ params }: PageProps<"/produit/[slug]
               availability: schemaAvailability[product.stock] ?? schemaAvailability.in_stock,
               itemCondition: schemaCondition[s?.condition ?? "new"],
               seller: { "@type": "Organization", name: site.name },
+              // Google Merchant Center also reads these two from the offer.
+              hasMerchantReturnPolicy: {
+                "@type": "MerchantReturnPolicy",
+                applicableCountry: "CH",
+                returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+                merchantReturnDays: 14,
+                returnMethod: "https://schema.org/ReturnByMail",
+                returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+              },
+              shippingDetails: {
+                "@type": "OfferShippingDetails",
+                shippingRate: { "@type": "MonetaryAmount", value: 0, currency: settings.currency },
+                shippingDestination: { "@type": "DefinedRegion", addressCountry: "CH" },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+                  transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" },
+                },
+              },
             },
           },
           {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Boutique", item: `${SITE_URL}/boutique` },
+              { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE_URL}/boutique` },
               {
                 "@type": "ListItem",
                 position: 2,

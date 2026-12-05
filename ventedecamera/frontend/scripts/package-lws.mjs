@@ -202,7 +202,7 @@ try {
   }
   if (!ready) throw new Error("le serveur ne démarre pas");
   const homePage = await get("/");
-  if (homePage.status !== 200 || !homePage.text.includes("Numérique Photo")) throw new Error(`accueil HTTP ${homePage.status}`);
+  if (homePage.status !== 200 || !homePage.text.includes("PLAYER ONE")) throw new Error(`accueil HTTP ${homePage.status}`);
   // app.js keeps LWS's Varnish from storing pages; hashed static files stay cacheable.
   if (/s-maxage|stale-while-revalidate/.test(homePage.cacheControl) || !homePage.cacheControl.includes("no-cache")) {
     throw new Error(`en-tête Cache-Control de l'accueil : « ${homePage.cacheControl} » (le cache LWS pourrait garder les pages)`);

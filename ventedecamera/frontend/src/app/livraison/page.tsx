@@ -4,14 +4,14 @@ import LegalPage from "@/components/LegalPage";
 import { fetchShippingSettings, getSiteSettings } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
-import { currencyName } from "@/lib/site";
+import { addressLines, currencyName, pending, site, telHref } from "@/lib/site";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Livraison et paiement",
+  title: "Versand & Zahlung",
   description:
-    "Frais de livraison, paiement et étapes de votre commande chez Numérique Photo.",
+    "Liefergebiet, Versandkosten, Lieferzeit und Zahlung per Banküberweisung bei PLAYER ONE.",
   path: "/livraison",
 });
 
@@ -19,77 +19,123 @@ export default async function LivraisonPage() {
   const [shipping, settings] = await Promise.all([fetchShippingSettings().catch(() => null), getSiteSettings()]);
   const fee = shipping ? Number(shipping.shipping_fee) : null;
   const threshold = shipping ? Number(shipping.free_shipping_threshold) : null;
+  const seller = pending(settings.legalName, "Firmenname");
+  const address = addressLines(settings);
 
   return (
     <LegalPage
-      eyebrow="Informations"
-      title="Livraison et paiement."
-      lead="De la validation du panier à la réception de votre équipement, voici comment se déroule une commande."
+      eyebrow="Rechtliche Informationen"
+      title="Versand & Zahlung."
+      lead="Alles zu Liefergebiet, Versandkosten, Lieferzeit und Zahlung per Banküberweisung — transparent, bevor du deine Bestellung abschickst."
+      updated="5. Dezember 2026"
       sections={[
         {
-          id: "frais",
-          title: "Frais de livraison",
+          id: "gebiet",
+          title: "Liefergebiet und Versandart",
+          content: (
+            <p>
+              Wir liefern PlayStation-, Xbox- und Nintendo-Konsolen sowie Zubehör innerhalb der Schweiz.
+              Deine Bestellung wird sorgfältig verpackt als Paket an die von dir angegebene Lieferadresse
+              verschickt. Bitte gib eine Adresse an, an der Pakete zu den üblichen Zustellzeiten empfangen
+              werden können; abweichende Wünsche wie eine Zustellung an eine Nachbaradresse oder an eine
+              Abholstelle klärst du bitte vor der Bestellung mit uns ab.
+            </p>
+          ),
+        },
+        {
+          id: "kosten",
+          title: "Lieferkosten",
           content:
             fee !== null && threshold !== null ? (
               <p>
                 {fee === 0 ? (
-                  <>La livraison est offerte sur toutes les commandes.</>
+                  <>Die Lieferung ist für alle Bestellungen kostenlos.</>
                 ) : (
                   <>
-                    Les frais de livraison s&apos;élèvent à <strong>{formatPrice(fee, settings.currency)}</strong> par commande. Ils sont{" "}
-                    <strong>offerts dès {formatPrice(threshold, settings.currency)}</strong> d&apos;achat.
+                    Die Versandkosten betragen <strong>{formatPrice(fee, settings.currency)}</strong> pro
+                    Bestellung. Ab einem Einkaufswert von <strong>{formatPrice(threshold, settings.currency)}</strong>{" "}
+                    liefern wir kostenlos.
                   </>
                 )}{" "}
-                Le montant exact est affiché dans votre panier avant la validation de la commande.
+                Die Kosten werden dir transparent angezeigt, bevor du die Bestellung abschickst, und sind im
+                Gesamtbetrag enthalten.
               </p>
             ) : (
-              <p>Le montant des frais de livraison est affiché dans votre panier avant la validation de la commande.</p>
+              <p>
+                Die Versandkosten werden dir transparent angezeigt, bevor du die Bestellung abschickst, und
+                sind im Gesamtbetrag enthalten.
+              </p>
             ),
         },
         {
-          id: "etapes",
-          title: "Les étapes de votre commande",
-          content: (
-            <ol className="space-y-4">
-              <li>
-                <strong>Commande.</strong> Vous validez votre panier et vos coordonnées. Vous recevez aussitôt un
-                e-mail de confirmation avec le récapitulatif PDF de votre commande.
-              </li>
-              <li>
-                <strong>Paiement.</strong> Vous réglez le montant total à l&apos;aide des informations de paiement et
-                de la référence de commande communiquées dans l&apos;e-mail.
-              </li>
-              <li>
-                <strong>Préparation.</strong> Dès réception du paiement, votre commande passe en préparation et un
-                e-mail vous le confirme.
-              </li>
-              <li>
-                <strong>Livraison.</strong> Le délai indiqué sur chaque fiche produit court à partir de la réception du
-                paiement. Les articles en précommande sont expédiés dès leur disponibilité.
-              </li>
-            </ol>
-          ),
-        },
-        {
-          id: "paiement",
-          title: "Paiement",
+          id: "zeit",
+          title: "Lieferzeit",
           content: (
             <p>
-              Le paiement s&apos;effectue en {currencyName(settings.currency)}. Les informations de paiement et la
-              référence à indiquer figurent sur la page de confirmation de commande et dans l&apos;e-mail de
-              confirmation. Votre commande est définitivement confirmée à réception du paiement.
+              Die Lieferzeit beträgt in der Regel <strong>2 bis 4 Werktage</strong>. Nach Zahlungseingang geben
+              wir deine Bestellung umgehend zum Versand frei und benachrichtigen dich per E-Mail. Vorbestellte
+              Artikel versenden wir, sobald sie bei uns eintreffen — den voraussichtlichen Termin findest du
+              auf der jeweiligen Produktseite.
             </p>
           ),
         },
         {
-          id: "questions",
-          title: "Une question ?",
+          id: "zahlung",
+          title: "Zahlung per Banküberweisung",
           content: (
-            <p>
-              Pour toute question sur une commande en cours, <Link href="/contact">contactez-nous</Link> en indiquant
-              votre référence de commande. Les conditions de retour sont détaillées sur la page{" "}
-              <Link href="/retours">Retours et remboursements</Link>.
-            </p>
+            <>
+              <p>
+                Die Zahlung erfolgt per <strong>Banküberweisung (Vorkasse)</strong> in {currencyName(settings.currency)}.
+                Mit deiner Bestellbestätigung erhältst du per E-Mail und als PDF unsere Bankverbindung —
+                Kontoinhaber, IBAN, BIC und Bank — sowie die Bestellreferenz, die du als Verwendungszweck
+                angeben musst. Bei Zahlungen in Schweizer Franken liegt der E-Mail zusätzlich ein QR-Code bei,
+                mit dem du die Zahlung direkt in deiner Banking-App erfassen kannst.
+              </p>
+              <p>
+                Deine Bestellung wird <strong>nach Zahlungseingang</strong> freigegeben und versandt. Bitte
+                beachte, dass Überweisungen je nach Bank ein bis zwei Werktage dauern können.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "fragen",
+          title: "Fragen zu Lieferung und Zahlung",
+          content: (
+            <>
+              <p>
+                Du hast eine Frage zu deiner Bestellung, zum Versand oder zur Zahlung? Melde dich einfach bei
+                uns — am schnellsten über das <Link href="/contact">Kontaktformular</Link>, am Telefon oder per
+                E-Mail unter Angabe deiner Bestellreferenz.
+              </p>
+              <p>
+                <strong>{seller}</strong>
+                {address.length > 0 && (
+                  <>
+                    <br />
+                    {address.map((line, i) => (
+                      <span key={i}>
+                        {line}
+                        <br />
+                      </span>
+                    ))}
+                  </>
+                )}
+                {settings.email && (
+                  <>
+                    <a href={`mailto:${settings.email}`}>{settings.email}</a>
+                    <br />
+                  </>
+                )}
+                {settings.phone && (
+                  <>
+                    <a href={telHref(settings.phone)}>{settings.phone}</a>
+                    <br />
+                  </>
+                )}
+                {site.domain}
+              </p>
+            </>
           ),
         },
       ]}

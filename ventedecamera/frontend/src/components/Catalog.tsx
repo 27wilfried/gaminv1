@@ -140,10 +140,10 @@ export default function Catalog({
   return (
     <div>
       {/* Category navigation */}
-      <nav aria-label="Catégories" className="-mx-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+      <nav aria-label="Kategorien" className="-mx-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
         <ul className="flex min-w-max gap-2 border-b border-line pb-6">
           <CategoryChip href="/boutique" active={!activeCategory}>
-            Tout
+            Alle
           </CategoryChip>
           {categories.map((c) => (
             <CategoryChip key={c.slug} href={`/categorie/${c.slug}`} active={activeCategory === c.slug}>
@@ -163,20 +163,20 @@ export default function Catalog({
             aria-haspopup="dialog"
           >
             <FilterIcon className="h-4 w-4" />
-            Filtres{activeCount > 0 ? ` (${activeCount})` : ""}
+            Filter{activeCount > 0 ? ` (${activeCount})` : ""}
           </button>
           <p className="whitespace-nowrap text-sm text-muted max-[379px]:sr-only" aria-live="polite">
-            {pluralize(filtered.length, "produit")}
+            {pluralize(filtered.length, "Produkt", "Produkte")}
           </p>
         </div>
         <label className="flex items-center gap-3 text-sm">
-          <span className="hidden text-muted sm:inline">Trier par</span>
+          <span className="hidden text-muted sm:inline">Sortieren</span>
           <span className="relative">
             <select
               value={filters.sort}
               onChange={(e) => update({ sort: e.target.value as SortValue })}
               className="field min-h-11 appearance-none py-2.5 pl-4 pr-10 text-sm font-medium"
-              aria-label="Trier les produits"
+              aria-label="Produkte sortieren"
             >
               {sortOptions.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -199,45 +199,45 @@ export default function Catalog({
       </div>
 
       <div className="grid gap-12 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-14">
-        <aside className="hidden lg:block" aria-label="Filtres">
+        <aside className="hidden lg:block" aria-label="Filter">
           <div className="sticky top-28">{panel}</div>
         </aside>
 
         <div>
           {products.length === 0 ? (
             <EmptyState
-              title="Cette sélection sera bientôt enrichie."
-              text="Les produits de cette catégorie sont en cours de mise en ligne. Parcourez le reste de la boutique ou écrivez-nous pour une demande précise."
+              title="Diese Auswahl wird bald erweitert."
+              text="Die Produkte dieser Kategorie gehen gerade online. Stöber im Rest des Shops oder schreib uns bei einer konkreten Anfrage."
               action={
                 <div className="flex flex-wrap gap-3">
                   {activeCategory && (
                     <Link href="/boutique" className="btn btn-dark">
-                      Toute la boutique
+                      Ganzer Shop
                     </Link>
                   )}
                   <Link href="/contact" className="btn btn-outline">
-                    Nous contacter
+                    Kontaktiere uns
                   </Link>
                 </div>
               }
             />
           ) : filtered.length === 0 ? (
             <EmptyState
-              title="Aucun produit ne correspond à ces critères."
-              text="Élargissez votre budget, retirez un filtre ou essayez un autre terme de recherche."
+              title="Keine Produkte gefunden"
+              text="Erhöhe dein Budget, entferne einen Filter oder probier einen anderen Suchbegriff."
               action={
                 <button type="button" onClick={reset} className="btn btn-dark">
-                  Réinitialiser les filtres
+                  Filter zurücksetzen
                 </button>
               }
             />
           ) : (
             <>
-              <ProductGrid products={shown} columns={3} priorityCount={3} />
+              <ProductGrid products={shown} columns={4} priorityCount={4} />
               {filtered.length > shown.length && (
                 <div className="mt-16 flex flex-col items-center gap-4">
                   <p className="text-sm text-muted">
-                    {shown.length} sur {filtered.length} produits
+                    {shown.length} von {filtered.length} Produkten
                   </p>
                   <div className="h-[2px] w-48 bg-line" aria-hidden="true">
                     <div className="h-full bg-ink" style={{ width: `${(shown.length / filtered.length) * 100}%` }} />
@@ -247,7 +247,7 @@ export default function Catalog({
                     onClick={() => setVisible((v) => v + PAGE_SIZE)}
                     className="btn btn-outline mt-2"
                   >
-                    Afficher plus de produits
+                    Mehr Produkte anzeigen
                   </button>
                 </div>
               )}
@@ -263,24 +263,24 @@ export default function Catalog({
         inert={!drawerOpen}
       >
         <div
-          className={`absolute inset-0 bg-ink/40 transition-opacity duration-300 ${drawerOpen ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${drawerOpen ? "opacity-100" : "opacity-0"}`}
           onClick={() => setDrawerOpen(false)}
         />
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Filtres"
-          className={`absolute inset-y-0 left-0 flex w-full max-w-sm flex-col bg-white transition-transform duration-[400ms] ease-premium ${
+          aria-label="Filter"
+          className={`absolute inset-y-0 left-0 flex w-full max-w-sm flex-col bg-[#191a1e] transition-transform duration-[400ms] ease-premium ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           <div className="flex h-16 items-center justify-between border-b border-line px-4">
-            <p className="eyebrow">Filtres</p>
+            <p className="eyebrow">Filter</p>
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
               className="inline-flex h-11 w-11 items-center justify-center"
-              aria-label="Fermer les filtres"
+              aria-label="Filter schliessen"
             >
               <CloseIcon className="h-6 w-6" />
             </button>
@@ -288,7 +288,7 @@ export default function Catalog({
           <div className="flex-1 overflow-y-auto px-4 py-6">{panel}</div>
           <div className="border-t border-line p-4">
             <button type="button" onClick={() => setDrawerOpen(false)} className="btn btn-primary w-full">
-              Voir {pluralize(filtered.length, "produit")}
+              {pluralize(filtered.length, "Produkt", "Produkte")} ansehen
               <ArrowRightIcon className="btn-arrow h-4 w-4" />
             </button>
           </div>
@@ -305,7 +305,7 @@ function CategoryChip({ href, active, children }: { href: string; active: boolea
         href={href}
         aria-current={active ? "page" : undefined}
         className={`inline-flex min-h-11 items-center border px-3 text-[12px] font-semibold uppercase tracking-[0.05em] transition-colors sm:px-5 sm:text-[13px] sm:tracking-[0.08em] ${
-          active ? "border-ink bg-ink text-white" : "border-line text-ink hover:border-ink"
+          active ? "border-accent bg-accent text-[#111216]" : "border-line text-ink hover:border-accent"
         }`}
       >
         {children}
@@ -333,17 +333,17 @@ function FilterPanel({
   return (
     <div className="space-y-9">
       <div className="flex items-center justify-between">
-        <h2 className="eyebrow">Affiner</h2>
+        <h2 className="eyebrow">Verfeinern</h2>
         {activeCount > 0 && (
           <button type="button" onClick={onReset} className="-my-2 py-2 text-xs font-semibold underline underline-offset-4">
-            Tout effacer
+            Alles löschen
           </button>
         )}
       </div>
 
       <div>
         <label htmlFor="catalog-search" className="field-label">
-          Recherche
+          Suche
         </label>
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -352,7 +352,7 @@ function FilterPanel({
             type="search"
             value={filters.q}
             onChange={(e) => onChange({ q: e.target.value })}
-            placeholder="Produit, marque…"
+            placeholder="Produkt, Marke…"
             className="field pl-10 text-sm"
           />
         </div>
@@ -360,7 +360,7 @@ function FilterPanel({
 
       {brands.length > 0 && (
         <fieldset>
-          <legend className="field-label">Marque</legend>
+          <legend className="field-label">Marke</legend>
           <div className="mt-1 space-y-1">
             {brands.map(([brand, count]) => {
               const checked = filters.brands.includes(brand);
@@ -388,7 +388,7 @@ function FilterPanel({
       )}
 
       <fieldset>
-        <legend className="field-label">Prix ({currency})</legend>
+        <legend className="field-label">Preis ({currency})</legend>
         <div className="mt-1 grid grid-cols-2 gap-3">
           <input
             type="number"
@@ -397,7 +397,7 @@ function FilterPanel({
             value={filters.min}
             onChange={(e) => onChange({ min: e.target.value.replace(/\D/g, "") })}
             placeholder="Min"
-            aria-label={`Prix minimum en ${currency}`}
+            aria-label={`Mindestpreis in ${currency}`}
             className="field text-sm"
           />
           <input
@@ -407,14 +407,14 @@ function FilterPanel({
             value={filters.max}
             onChange={(e) => onChange({ max: e.target.value.replace(/\D/g, "") })}
             placeholder="Max"
-            aria-label={`Prix maximum en ${currency}`}
+            aria-label={`Höchstpreis in ${currency}`}
             className="field text-sm"
           />
         </div>
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="field-label">Disponibilité</legend>
+        <legend className="field-label">Verfügbarkeit</legend>
         <label className="flex cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
@@ -422,7 +422,7 @@ function FilterPanel({
             onChange={(e) => onChange({ available: e.target.checked })}
             className="h-[18px] w-[18px] accent-ink"
           />
-          Disponible immédiatement
+          Sofort verfügbar
         </label>
         {hasPromos && (
           <label className="flex cursor-pointer items-center gap-3 text-sm">
@@ -432,7 +432,7 @@ function FilterPanel({
               onChange={(e) => onChange({ promo: e.target.checked })}
               className="h-[18px] w-[18px] accent-ink"
             />
-            En promotion
+            Im Angebot
           </label>
         )}
       </fieldset>

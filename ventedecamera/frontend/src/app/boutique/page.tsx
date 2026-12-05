@@ -2,19 +2,20 @@ import type { Metadata } from "next";
 import Catalog from "@/components/Catalog";
 import { fetchCategories, fetchProducts, getSiteSettings } from "@/lib/api";
 import { filtersFromSearchParams, hasActiveFilters } from "@/lib/catalog";
+import { isGamingCategory, isGamingProduct } from "@/lib/gaming";
 import { pluralize } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
 const describe = (currency: string) =>
-  `Appareils photo Canon, Fujifilm, Sony, Nikon, Panasonic et accessoires : parcourez tout le matériel photo sélectionné par Numérique Photo. Prix en ${currency}.`;
+  `Entdecke PlayStation-, Xbox- und Nintendo-Konsolen, neu und Refurbished. Preise in ${currency}.`;
 
 export async function generateMetadata({ searchParams }: PageProps<"/boutique">): Promise<Metadata> {
   const [query, settings] = await Promise.all([searchParams, getSiteSettings()]);
   const filters = filtersFromSearchParams(query);
   const meta = pageMetadata({
-    title: "Boutique — matériel photo et vidéo",
+    title: "Shop — Spielkonsolen",
     description: describe(settings.currency),
     path: "/boutique",
   });
@@ -24,11 +25,13 @@ export async function generateMetadata({ searchParams }: PageProps<"/boutique">)
 }
 
 export default async function BoutiquePage({ searchParams }: PageProps<"/boutique">) {
-  const [products, categories, params] = await Promise.all([
+  const [catalogProducts, catalogCategories, params] = await Promise.all([
     fetchProducts().catch(() => []),
     fetchCategories().catch(() => []),
     searchParams,
   ]);
+  const products = catalogProducts.filter(isGamingProduct);
+  const categories = catalogCategories.filter(isGamingCategory);
   const filters = filtersFromSearchParams(params);
 
   return (
@@ -37,16 +40,15 @@ export default async function BoutiquePage({ searchParams }: PageProps<"/boutiqu
         <div>
           <p className="eyebrow flex items-center gap-3 text-muted">
             <span className="inline-block h-2 w-2 bg-accent" aria-hidden="true" />
-            Boutique
+            Shop
           </p>
-          <h1 className="display-xl mt-5">Tout l&apos;équipement.</h1>
+          <h1 className="display-xl mt-5">Deine nächste Konsole.</h1>
           <p className="lead mt-5 max-w-xl text-muted">
-            Appareils photo Canon, Fujifilm, Sony, Nikon, Panasonic et leurs accessoires : une sélection pensée pour les photographes et
-            les créateurs de contenu.
+            PlayStation, Xbox oder Nintendo: Vergleiche die Konsolen, wähle deinen Zustand und tauche ein ins Spiel.
           </p>
         </div>
         {products.length > 0 && (
-          <p className="text-sm text-muted">{pluralize(products.length, "référence")} disponibles en ligne</p>
+          <p className="text-sm text-muted">{pluralize(products.length, "Artikel", "Artikel")} online verfügbar</p>
         )}
       </header>
 
